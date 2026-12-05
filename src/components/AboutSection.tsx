@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Cloud, Download, FolderOpen, MousePointer2, Wifi } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
 
@@ -25,12 +25,14 @@ function FloatingIcon({
   icon: typeof Cloud;
   delay?: number;
 }) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.8 }}
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true, amount: 0.4 }}
-      animate={{ y: [0, -10, 0] }}
+      animate={reduceMotion ? undefined : { y: [0, -10, 0] }}
       transition={{
         opacity: { duration: 0.6, delay },
         scale: { duration: 0.6, delay },

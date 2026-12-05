@@ -52,7 +52,7 @@ export default function ProjectCard({ project, index, total }: ProjectCardProps)
         <div className="flex flex-col justify-between p-8 md:p-10">
           <div>
             <div className="mb-4 flex items-center justify-between">
-              <span className="font-mono text-sm text-neutral-600">
+              <span className="font-mono text-sm text-neutral-400">
                 {toIndex(index + 1)} / {toIndex(total)}
               </span>
               {hasYear && (
@@ -62,7 +62,7 @@ export default function ProjectCard({ project, index, total }: ProjectCardProps)
               )}
             </div>
 
-            <p className="mb-4 text-sm font-medium text-neutral-500">{project.subtitle}</p>
+            <p className="mb-4 text-sm font-medium text-neutral-400">{project.subtitle}</p>
 
             <p className="mb-6 text-sm leading-relaxed text-neutral-400 sm:text-base">
               {project.description}
@@ -79,7 +79,7 @@ export default function ProjectCard({ project, index, total }: ProjectCardProps)
               ))}
             </div>
 
-            <p className="text-xs tracking-wide text-neutral-500">{project.role}</p>
+            <p className="text-xs tracking-wide text-neutral-400">{project.role}</p>
           </div>
 
           {hasLink && (

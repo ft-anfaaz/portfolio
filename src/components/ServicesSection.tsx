@@ -30,7 +30,7 @@ export default function ServicesSection() {
             transition={{ duration: 0.5, delay: (index % 4) * 0.05 }}
             className="grid grid-cols-1 gap-4 py-8 md:grid-cols-[120px_1fr]"
           >
-            <span className="text-5xl font-bold text-neutral-700 sm:text-6xl">
+            <span className="text-5xl font-bold text-neutral-500 sm:text-6xl">
               {toIndex(index + 1)}
             </span>
             <div>

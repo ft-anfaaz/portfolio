@@ -8,7 +8,7 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
   return (
     <div className="mx-3 flex w-[360px] shrink-0 flex-col rounded-3xl border border-white/10 bg-white/[0.02] p-8 sm:w-[420px]">
       <Quote
-        className="mb-5 h-7 w-7 text-neutral-600"
+        className="mb-5 h-7 w-7 text-neutral-400"
         strokeWidth={1.5}
         aria-hidden
       />
@@ -26,7 +26,7 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
           <p className="text-xs font-semibold uppercase tracking-wide text-white">
             {testimonial.name}
           </p>
-          <p className="text-xs text-neutral-500">{testimonial.role}</p>
+          <p className="text-xs text-neutral-400">{testimonial.role}</p>
         </div>
       </div>
     </div>
@@ -43,7 +43,7 @@ export default function TestimonialsSection() {
   return (
     <section className="overflow-hidden bg-[#0c0c0c] py-28">
       <div className="mx-auto mb-14 max-w-5xl px-6 md:px-10">
-        <p className="mb-3 text-xs font-medium tracking-[0.35em] text-neutral-500">
+        <p className="mb-3 text-xs font-medium tracking-[0.35em] text-neutral-400">
           TESTIMONIALS
         </p>
         <h2 className="chrome-gradient max-w-2xl text-3xl font-semibold sm:text-4xl">

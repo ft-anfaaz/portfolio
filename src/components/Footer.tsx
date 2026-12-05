@@ -32,11 +32,11 @@ export default function Footer() {
         <div>
           <p className="chrome-gradient mb-3 text-2xl font-semibold uppercase">{profile.name}</p>
           <p className="mb-1 text-sm text-neutral-400">{profile.specialization}</p>
-          <p className="text-sm text-neutral-500">{profile.location}</p>
+          <p className="text-sm text-neutral-400">{profile.location}</p>
         </div>
 
         <div>
-          <p className="mb-4 text-xs font-medium tracking-[0.3em] text-neutral-500">NAVIGATE</p>
+          <p className="mb-4 text-xs font-medium tracking-[0.3em] text-neutral-400">NAVIGATE</p>
           <ul className="space-y-3">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
@@ -52,7 +52,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <p className="mb-4 text-xs font-medium tracking-[0.3em] text-neutral-500">REACH OUT</p>
+          <p className="mb-4 text-xs font-medium tracking-[0.3em] text-neutral-400">REACH OUT</p>
 
           {profile.social.email && (
             <button
@@ -80,7 +80,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 border-t border-white/10 py-6 text-xs text-neutral-500 sm:flex-row">
+      <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 border-t border-white/10 py-6 text-xs text-neutral-400 sm:flex-row">
         <p>© {new Date().getFullYear()} {profile.name}. All rights reserved.</p>
         <p>Built with React, TypeScript &amp; Tailwind CSS.</p>
       </div>

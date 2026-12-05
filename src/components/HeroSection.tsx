@@ -1,4 +1,4 @@
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import type { MouseEvent } from "react";
 import { usePortfolio } from "../hooks/usePortfolio";
 import SocialLinks from "./SocialLinks";
@@ -31,12 +31,14 @@ export default function HeroSection() {
   const { profile } = usePortfolio();
   const hasAvatarImage = profile.avatarImage.trim().length > 0;
 
+  const reduceMotion = useReducedMotion();
   const avatarX = useMotionValue(0);
   const avatarY = useMotionValue(0);
   const springX = useSpring(avatarX, { stiffness: 150, damping: 15, mass: 0.5 });
   const springY = useSpring(avatarY, { stiffness: 150, damping: 15, mass: 0.5 });
 
   const handleMouseMove = (event: MouseEvent<HTMLElement>) => {
+    if (reduceMotion) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const relX = (event.clientX - rect.left) / rect.width - 0.5;
     const relY = (event.clientY - rect.top) / rect.height - 0.5;

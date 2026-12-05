@@ -42,7 +42,7 @@ export default function ExperienceSection() {
                 />
               </div>
             ) : (
-              <span className="text-5xl font-bold text-neutral-700 sm:text-6xl">
+              <span className="text-5xl font-bold text-neutral-500 sm:text-6xl">
                 {toIndex(index + 1)}
               </span>
             )}
@@ -57,7 +57,7 @@ export default function ExperienceSection() {
                 </span>
               </div>
 
-              <p className="mb-2 text-xs font-medium tracking-wide text-neutral-500">
+              <p className="mb-2 text-xs font-medium tracking-wide text-neutral-400">
                 {job.location}
               </p>
 
