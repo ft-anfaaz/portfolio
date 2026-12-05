@@ -7,7 +7,7 @@
     "specialization": "Artificial Intelligence & Data",
     "location": "Cork, Ireland",
     "yearsOfExperience": 4,
-    "bio": "Software Engineer with nearly four years of experience developing and supporting enterprise insurance solutions using XQuery, Java, SQL, and RESTful APIs. Experienced in document-generation systems, query optimisation, production deployments, Agile delivery, and cross-functional collaboration. MSc graduate in Artificial Intelligence with hands-on experience in machine learning, deep learning, natural language processing, big data processing, transformer models, multimodal AI, and explainable AI. Based in Cork, Ireland, and open to relocation.",
+    "bio": "Software Engineer with nearly four years of experience developing and supporting enterprise insurance solutions using XQuery, Java, SQL, and RESTful APIs. Experienced in document-generation systems, query optimisation, production deployments, Agile delivery, and cross-functional collaboration. MSc graduate in Artificial Intelligence with hands-on experience in machine learning, deep learning, natural language processing, big data processing, transformer models, generative AI, multimodal AI, and explainable AI, backed by AWS Certified AI Practitioner knowledge (Amazon Bedrock, SageMaker). Based in Cork, Ireland, eligible to work in Ireland (Stamp 1G), and open to relocation.",
     "avatarImage": "/avatar.png",
     "resumeUrl": "/resume.pdf",
     "avatarSvg": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"g\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#a855f7\"/><stop offset=\"50%\" stop-color=\"#ec4899\"/><stop offset=\"100%\" stop-color=\"#f97316\"/></linearGradient></defs><circle cx=\"100\" cy=\"100\" r=\"98\" fill=\"#131313\" stroke=\"url(#g)\" stroke-width=\"2\"/><circle cx=\"100\" cy=\"100\" r=\"78\" fill=\"url(#g)\" opacity=\"0.12\"/><text x=\"50%\" y=\"54%\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-family=\"Kanit, sans-serif\" font-size=\"64\" font-weight=\"600\" fill=\"url(#g)\">AA</text></svg>",
@@ -85,6 +85,33 @@
           "Explainable AI",
           "Big Data Processing"
         ]
+      },
+      {
+        "name": "AWS Services",
+        "items": [
+          "Amazon Bedrock",
+          "Amazon SageMaker",
+          "Amazon Q",
+          "Amazon Rekognition",
+          "Amazon Comprehend",
+          "Amazon Textract",
+          "Amazon Transcribe",
+          "AWS IAM",
+          "Amazon S3",
+          "Amazon EC2"
+        ]
+      },
+      {
+        "name": "AI & ML Concepts",
+        "items": [
+          "Generative AI",
+          "Retrieval-Augmented Generation (RAG)",
+          "Prompt Engineering",
+          "Foundation Models",
+          "Fine-Tuning",
+          "Responsible AI",
+          "Model Evaluation"
+        ]
       }
     ]
   },
@@ -98,7 +125,7 @@
       "logo": "/logos/infosys.png",
       "highlights": [
         "Rewrote XQuery transformation logic, with supporting Java and SQL development, across 30+ live insurance document templates for Aetna's platform on Majesco Cloud Insurer, cutting document generation time from 5 minutes to 1 minute and reducing recurring formatting defects by 80%.",
-        "Validated and troubleshot 25+ monthly production releases using SVN, Jenkins and Majesco DaaS deployment tooling, resolving billing discrepancies by pulling records via Microsoft SQL Server and pushing business-approved corrections through a REST API, and confirming each release's changes reached Aetna's live platform as intended.",
+        "Validated and troubleshot 25+ monthly production releases using SVN, Jenkins and Majesco DaaS deployment tooling, resolving billing discrepancies by pulling records via Microsoft SQL Server and pushing business-approved corrections through an existing REST API, and confirming each release's changes reached Aetna's live platform as intended.",
         "Partnered with business analysts, QA engineers, frontend developers, and integration teams on a 20-person Agile team, serving as one of two dedicated engineers on the insurance document-generation (DaaS) platform.",
         "Delivered feature and enhancement work across agent onboarding, group setup and enrolment, and claims-upgrade merges, translating shifting regulatory and business requirements into production code.",
         "Mentored 3 junior engineers on XQuery development and DaaS system architecture, onboarding them to the codebase and reviewing their work, cutting their ramp-up time from roughly 4 weeks to 2 weeks."
@@ -112,11 +139,11 @@
     },
     {
       "title": "AI & Machine Learning",
-      "description": "Developing machine learning, deep learning, NLP, transformer, multimodal, and explainable AI solutions."
+      "description": "Developing machine learning, deep learning, NLP, transformer, generative AI, multimodal, and explainable AI solutions."
     },
     {
       "title": "Data & Database Solutions",
-      "description": "Designing data workflows and optimising queries across Microsoft SQL Server, MySQL, MongoDB, pandas, and PySpark."
+      "description": "Designing data workflows and optimising queries across Microsoft SQL Server, MySQL, pandas, and PySpark."
     },
     {
       "title": "Enterprise Document Systems",
@@ -195,6 +222,14 @@
     }
   ],
   "certifications": [
+    {
+      "id": "aws-ai-practitioner",
+      "title": "AWS Certified AI Practitioner (AIF-C01)",
+      "issuer": "Amazon Web Services",
+      "date": "04 Dec. 2026",
+      "image": "/certificates/aws-ai-practitioner.png",
+      "link": ""
+    },
     {
       "id": "infosys-sql",
       "title": "Infosys Certified Database and SQL Professional",
