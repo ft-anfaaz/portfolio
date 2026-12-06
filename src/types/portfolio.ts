@@ -8,6 +8,26 @@ export interface SocialLinksData {
   website: string;
 }
 
+// Layers cut from the avatar picture so its eyes can move. Positions are in
+// pixels of that picture, so they must be redone if the picture changes.
+export interface AvatarEye {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  background: string;
+  mask: string;
+  iris: string;
+  irisX: number;
+  irisY: number;
+  irisSize: number;
+}
+
+export interface AvatarEyesData {
+  imageSize: number;
+  eyes: AvatarEye[];
+}
+
 export interface Profile {
   name: string;
   shortName: string;
@@ -18,6 +38,7 @@ export interface Profile {
   yearsOfExperience: number;
   bio: string;
   avatarImage: string;
+  avatarEyes?: AvatarEyesData;
   avatarSvg: string;
   resumeUrl: string;
   social: SocialLinksData;
@@ -42,6 +63,8 @@ export interface Experience {
   logo: string;
 }
 
+export type ProjectArtKind = "fusion" | "forecast" | "parking";
+
 export interface Project {
   id: string;
   title: string;
@@ -53,6 +76,7 @@ export interface Project {
   link: string;
   image: string;
   highlight: boolean;
+  art?: ProjectArtKind;
 }
 
 export interface Education {

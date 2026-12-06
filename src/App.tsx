@@ -9,6 +9,7 @@ import ServicesSection from "./components/ServicesSection";
 import ProjectsSection from "./components/ProjectsSection";
 import TestimonialsSection from "./components/TestimonialsSection";
 import Footer from "./components/Footer";
+import Timeline from "./components/Timeline";
 
 export default function App() {
   return (
@@ -18,8 +19,10 @@ export default function App() {
         <main>
           <HeroSection />
           <AboutSection />
-          <ExperienceSection />
-          <EducationSection />
+          <Timeline>
+            <ExperienceSection />
+            <EducationSection />
+          </Timeline>
           <ServicesSection />
           <ProjectsSection />
           <CertificationsSection />

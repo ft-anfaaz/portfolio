@@ -1,6 +1,6 @@
-import { motion } from "framer-motion";
-import { ExternalLink, Pause, Play } from "lucide-react";
-import { useState } from "react";
+import { useReducedMotion } from "framer-motion";
+import { ExternalLink } from "lucide-react";
+import { useAutoScroll } from "../hooks/useAutoScroll";
 import { usePortfolio } from "../hooks/usePortfolio";
 import type { Certification } from "../types/portfolio";
 
@@ -43,14 +43,15 @@ function CertificationCard({
   return (
     <div
       aria-hidden={isCopy || undefined}
-      inert={isCopy}
-      className={`mx-3 w-[320px] shrink-0 sm:w-[380px] ${isCopy ? "motion-reduce:hidden" : ""}`}
+      className="mx-3 w-[320px] shrink-0 sm:w-[380px]"
     >
       {hasLink ? (
         <a
           href={certification.link}
           target="_blank"
           rel="noopener noreferrer"
+          // Looped copies stay clickable but are skipped by the keyboard.
+          tabIndex={isCopy ? -1 : undefined}
           className="group block"
         >
           {content}
@@ -62,49 +63,41 @@ function CertificationCard({
   );
 }
 
+// Three copies give the strip room to loop in both directions. The middle one
+// is the real list; the others are hidden from screen readers and the keyboard.
+const COPIES = 3;
+
 export default function CertificationsSection() {
   const { certifications } = usePortfolio();
-  const [paused, setPaused] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const copies = reduceMotion ? 1 : COPIES;
+  const stripRef = useAutoScroll(certifications.length, !reduceMotion);
 
   if (certifications.length === 0) return null;
 
-  const looped = [...certifications, ...certifications];
-
   return (
-    <section id="certifications" className="overflow-hidden py-28">
-      <div className="mx-auto mb-10 flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 md:px-10">
-        <motion.h2
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.6 }}
-          className="chrome-gradient text-[3.375rem] font-bold uppercase tracking-tight sm:text-[4.05rem] md:text-[5.4rem]"
-        >
-          Certifications
-        </motion.h2>
-
-        <button
-          type="button"
-          onClick={() => setPaused((value) => !value)}
-          className="flex h-11 items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 text-xs text-neutral-300 hover:text-white motion-reduce:hidden"
-        >
-          {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
-          {paused ? "Play scrolling" : "Pause scrolling"}
-        </button>
+    <section id="certifications" className="section-block overflow-hidden">
+      <div className="page-wrap mb-10">
+        <h2 className="section-title section-title-long chrome-gradient">Certifications</h2>
       </div>
 
-      <div className="overflow-x-hidden">
-        <div
-          className="marquee-track"
-          style={paused ? { animationPlayState: "paused" } : undefined}
-        >
-          {looped.map((certification, index) => (
-            <CertificationCard
-              key={`${certification.id}-${index}`}
-              certification={certification}
-              isCopy={index >= certifications.length}
-            />
-          ))}
+      <div
+        ref={stripRef}
+        tabIndex={0}
+        role="region"
+        aria-label="Certificates, scroll sideways to see all"
+        className="overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <div className="flex w-max">
+          {Array.from({ length: copies }, (_, copy) =>
+            certifications.map((certification) => (
+              <CertificationCard
+                key={`${certification.id}-${copy}`}
+                certification={certification}
+                isCopy={copies > 1 && copy !== 1}
+              />
+            )),
+          )}
         </div>
       </div>
     </section>

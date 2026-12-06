@@ -27,7 +27,7 @@ export default function Footer() {
   };
 
   return (
-    <footer id="contact" className="border-t border-white/10 bg-[#0c0c0c] px-6 pt-20 md:px-10">
+    <footer id="contact" className="mt-(--section-gap) border-t border-white/10 bg-[#0c0c0c] px-6 pt-20 md:px-10">
       <div className="mx-auto grid max-w-5xl grid-cols-1 gap-12 pb-16 sm:grid-cols-3">
         <div>
           <p className="chrome-gradient mb-3 text-2xl font-semibold uppercase">{profile.name}</p>

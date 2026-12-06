@@ -1,7 +1,7 @@
-import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { Project } from "../types/portfolio";
+import ProjectArt from "./ProjectArt";
 
 interface ProjectCardProps {
   project: Project;
@@ -17,84 +17,92 @@ export default function ProjectCard({ project, index, total }: ProjectCardProps)
   const hasLink = project.link.trim().length > 0;
   const hasImage = project.image.trim().length > 0;
   const hasYear = project.year.trim().length > 0;
+  // A screenshot wins over artwork; with neither, the title fills the panel.
+  const art = hasImage ? undefined : project.art;
+  const titleOnTop = hasImage || Boolean(art);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6 }}
+    <article
       style={
         {
-          "--sticky-top": `${96 + index * 16}px`,
+          "--sticky-top": `${88 + index * 16}px`,
           "--sticky-z": index + 1,
         } as CSSProperties
       }
-      className="project-sticky-card relative mb-6 overflow-hidden rounded-3xl border border-white/10 bg-[#131313]"
+      className="project-card group relative mb-8 grid grid-cols-1 overflow-hidden rounded-3xl border border-white/10 bg-surface md:min-h-[35rem] md:grid-cols-[1.1fr_1fr]"
     >
-      <div className="grid grid-cols-1 md:grid-cols-2">
-        <div className="relative aspect-video md:aspect-auto">
-          {hasImage ? (
+      {/* The title lives here, on the image side, so it is never repeated. */}
+      <div
+        className={`project-media flex flex-col ${
+          titleOnTop ? "" : "min-h-[17rem] items-center justify-center"
+        }`}
+      >
+        <h3
+          className={`font-semibold leading-tight text-balance text-white ${
+            titleOnTop
+              ? "px-5 pt-6 text-[clamp(1.4rem,2.5vw,1.9rem)] md:px-8 md:pt-8"
+              : "p-8 text-center text-[clamp(1.8rem,3.6vw,2.75rem)]"
+          }`}
+        >
+          {project.title}
+        </h3>
+
+        {art && (
+          <div className="flex flex-1 flex-col px-5 md:px-8">
+            <ProjectArt kind={art} />
+          </div>
+        )}
+
+        {hasImage && (
+          <div className="m-5 overflow-hidden rounded-2xl border border-white/10 shadow-[0_20px_44px_rgba(0,0,0,0.6)] md:mx-8 md:my-auto">
             <img
               src={project.image}
-              alt={project.title}
-              className="h-full w-full object-cover"
+              alt={`Screenshot of ${project.title}`}
+              loading="lazy"
+              className="block h-auto max-h-[22rem] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
             />
-          ) : (
-            <div className="flex h-full min-h-[220px] w-full items-center justify-center bg-gradient-to-br from-[#1a1a1a] to-[#0c0c0c]">
-              <span className="chrome-gradient px-6 text-center text-2xl font-semibold sm:text-3xl">
-                {project.title}
-              </span>
-            </div>
-          )}
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-col p-6 md:p-9">
+        <div className="mb-6 flex justify-between text-sm tabular-nums text-neutral-400">
+          <span>
+            {toIndex(index + 1)} / {toIndex(total)}
+          </span>
+          {hasYear && <span>{project.year}</span>}
         </div>
 
-        <div className="flex flex-col justify-between p-8 md:p-10">
-          <div>
-            <div className="mb-4 flex items-center justify-between">
-              <span className="font-mono text-sm text-neutral-400">
-                {toIndex(index + 1)} / {toIndex(total)}
-              </span>
-              {hasYear && (
-                <span className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-xs text-neutral-400">
-                  {project.year}
-                </span>
-              )}
-            </div>
+        <p className="mb-3 text-xl font-medium leading-snug text-neutral-100">{project.subtitle}</p>
+        <p className="mb-5 leading-relaxed text-neutral-400">{project.description}</p>
 
-            <p className="mb-4 text-sm font-medium text-neutral-400">{project.subtitle}</p>
+        <div className="mb-5 flex flex-wrap gap-2">
+          {project.stack.map((tech) => (
+            <span
+              key={tech}
+              className="rounded-full border border-white/10 px-3 py-1 text-[0.8rem] text-neutral-300"
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
 
-            <p className="mb-6 text-sm leading-relaxed text-neutral-400 sm:text-base">
-              {project.description}
-            </p>
+        <p className="text-[0.85rem] text-neutral-400">{project.role}</p>
 
-            <div className="mb-6 flex flex-wrap gap-2">
-              {project.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs text-neutral-300"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
-
-            <p className="text-xs tracking-wide text-neutral-400">{project.role}</p>
-          </div>
-
-          {hasLink && (
+        {hasLink && (
+          <div className="mt-auto pt-7">
             <a
               href={project.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="neon-outline-pill mt-8 inline-flex w-fit items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold tracking-wide text-white transition-transform duration-200 hover:scale-105"
+              className="neon-outline-pill inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-xs font-semibold tracking-wide text-white"
             >
               LIVE PROJECT
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
-          )}
-        </div>
+          </div>
+        )}
       </div>
-    </motion.div>
+    </article>
   );
 }

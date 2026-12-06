@@ -10,10 +10,14 @@
 
   --color-chrome-start: #646973;
   --color-chrome-end: #bbccd7;
+}
 
-  --color-accent-purple: #a855f7;
-  --color-accent-magenta: #ec4899;
-  --color-accent-orange: #f97316;
+/* The accent gradient. Change these three to recolour the whole site.
+   `static` keeps them available to var() in plain CSS and SVG. */
+@theme static {
+  --color-accent-from: #e7eef2;
+  --color-accent-via: #9a9fa8;
+  --color-accent-to: #646973;
 }
 
 html {
@@ -27,29 +31,176 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-section[id],
-footer[id] {
-  scroll-margin-top: 80px;
+:root {
+  --section-gap: clamp(4.5rem, 9vw, 7.5rem);
+  --page-pad: clamp(1.5rem, 3.2vw, 2.5rem);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+::selection {
+  background: color-mix(in srgb, var(--color-accent-via) 45%, transparent);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-via);
+  outline-offset: 4px;
+}
+
+/* In a components layer so Tailwind utilities can still override these. */
+@layer components {
+  .page-wrap {
+    max-width: 70rem;
+    margin-inline: auto;
+    padding-inline: var(--page-pad);
+  }
+
+  .section-block {
+    padding-top: var(--section-gap);
+  }
+
+  .section-title {
+    margin-bottom: 2.5rem;
+    font-size: clamp(3.1rem, 8vw, 5.4rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  /* "Certifications" is too wide for the default size on a phone. */
+  .section-title-long {
+    margin-bottom: 0;
+    font-size: clamp(2.2rem, 7vw, 5.4rem);
+  }
+}
+
+/* Navigation: gradient underline on the section being read */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 7px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-accent-from), var(--color-accent-via), var(--color-accent-to));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease-out-expo);
+}
+
+.nav-link[aria-current]::after {
+  transform: scaleX(1);
+}
+
+/* Hero */
+.hero-wash {
+  background: radial-gradient(
+    60% 45% at 50% 52%,
+    color-mix(in srgb, var(--color-accent-via) 20%, transparent),
+    color-mix(in srgb, var(--color-accent-to) 7%, transparent) 55%,
+    transparent 75%
+  );
+}
+
+/* 5.72 is the width of "Hi, I'm Anfaz" in ems: it makes the name span the page.
+   Change it if profile.shortName changes length. */
 .hero-heading {
+  font-size: min(calc((100vw - 2 * var(--page-pad)) / 5.72), 27vh);
+  white-space: nowrap;
+}
+
+.hero-heading > span {
+  display: block;
   background: linear-gradient(180deg, #646973 0%, #bbccd7 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  font-size: clamp(3rem, 13vw, 14rem);
-  white-space: nowrap;
+  animation: hero-rise 0.9s var(--ease-out-expo) both;
 }
 
 .hero-avatar-photo {
   width: min(106.25vw, 47.5vh, 45rem);
   height: auto;
+  /* The image has empty space below the chin. */
+  margin-bottom: -7%;
 }
 
 .hero-avatar-photo svg {
   width: 100%;
   height: auto;
   display: block;
+}
+
+.hero-pop {
+  animation: hero-pop 1s var(--ease-out-expo) 0.2s both;
+}
+
+.hero-tagline {
+  animation: hero-up 0.8s var(--ease-out-expo) 0.45s both;
+}
+
+/* Entrance uses `translate`, hover uses `transform`, so they do not collide. */
+.hero-socials > a {
+  animation: hero-up 0.6s var(--ease-out-expo) 0.55s both;
+  transition: transform 0.25s var(--ease-out-expo);
+}
+
+.hero-socials > a:nth-child(2) { animation-delay: 0.62s; }
+.hero-socials > a:nth-child(3) { animation-delay: 0.69s; }
+.hero-socials > a:nth-child(4) { animation-delay: 0.76s; }
+.hero-socials > a:nth-child(5) { animation-delay: 0.83s; }
+
+.hero-socials > a:hover {
+  transform: translateY(-6px);
+}
+
+@keyframes hero-rise {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(0.35em);
+  }
+  to {
+    clip-path: inset(0 0 -10% 0);
+    transform: none;
+  }
+}
+
+@keyframes hero-pop {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.9);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes hero-up {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.floating-icon {
+  animation: icon-float 4s ease-in-out infinite;
+}
+
+@keyframes icon-float {
+  50% {
+    translate: 0 -10px;
+  }
 }
 
 .chrome-gradient {
@@ -59,41 +210,140 @@ footer[id] {
   background-clip: text;
 }
 
-.accent-gradient {
-  background: linear-gradient(90deg, #a855f7 0%, #ec4899 50%, #f97316 100%);
-}
-
-.accent-gradient-text {
-  background: linear-gradient(90deg, #a855f7 0%, #ec4899 50%, #f97316 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
 .neon-outline-pill {
   border: 2px solid transparent;
   background-image:
     linear-gradient(var(--color-canvas), var(--color-canvas)),
-    linear-gradient(90deg, #60a5fa 0%, #a855f7 50%, #ec4899 100%);
+    linear-gradient(90deg, var(--color-accent-from) 0%, var(--color-accent-via) 50%, var(--color-accent-to) 100%);
   background-origin: border-box;
   background-clip: padding-box, border-box;
-  box-shadow: 0 0 24px rgba(168, 85, 247, 0.35);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--color-accent-via) 28%, transparent);
+  transition:
+    transform 0.2s var(--ease-out-expo),
+    box-shadow 0.2s;
 }
 
-/* Sticky project-card stacking only kicks in at md+ — on mobile the card
-   content is often taller than the viewport, so pinning it would push the
-   bottom of the card (and its "LIVE PROJECT" link) permanently off-screen. */
-@media (min-width: 768px) {
-  .project-sticky-card {
+.neon-outline-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--color-accent-to) 38%, transparent);
+}
+
+.neon-outline-pill:active {
+  transform: scale(0.97);
+}
+
+/* Project cards. --k goes 0 -> 1 as the next card slides over this one. */
+.project-card {
+  --k: 0;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.55);
+}
+
+.project-media {
+  background:
+    radial-gradient(120% 90% at 0% 100%, color-mix(in srgb, var(--color-accent-via) 34%, transparent), transparent 60%),
+    radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--color-accent-to) 20%, transparent), transparent 65%),
+    #101011;
+}
+
+/* Experience and education: a dot beside each logo, on the shared line. */
+.timeline-node {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--page-pad) / -2);
+  width: 11px;
+  height: 11px;
+  translate: -50% -50%;
+  border: 2px solid #55585f;
+  border-radius: 50%;
+  background: var(--color-canvas);
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+
+.timeline-node[data-lit] {
+  border-color: var(--color-accent-from);
+  background: var(--color-accent-from);
+  box-shadow: 0 0 12px var(--color-accent-via);
+}
+
+/* Project artwork. Everything is prefixed so it cannot clash with utilities.
+   The default look is the finished picture; motion is added by .art-play. */
+.project-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.project-art text {
+  fill: #bbccd7;
+  font-size: 15px;
+}
+
+.art-glyph { stroke: var(--color-accent-via); stroke-width: 3; }
+.art-wire { stroke: var(--color-accent-to); stroke-width: 2; }
+.art-pulse { stroke: #fff; stroke-width: 4; stroke-dasharray: 0.1 2; stroke-dashoffset: 0.1; }
+.art-ring { stroke: var(--color-accent-from); stroke-width: 2; }
+.art-dot { fill: var(--color-accent-from); }
+.art-gridline { stroke: rgba(255, 255, 255, 0.07); }
+.art-area { fill: var(--color-accent-via); fill-opacity: 0.12; }
+.art-history { stroke: var(--color-accent-from); stroke-width: 3; }
+.art-predicted { stroke: #fff; stroke-width: 3; stroke-dasharray: 7 8; }
+.art-aisle { stroke-dasharray: 10 14; }
+.art-car { fill: #2b2d31; stroke: var(--color-accent-from); stroke-width: 2; }
+.art-glass { fill: var(--color-accent-via); }
+.art-mirror { stroke: var(--color-accent-from); stroke-width: 2; }
+.art-car-out { opacity: 0; }
+.art-draw { stroke-dasharray: 1; }
+
+.art-bar,
+.art-pop { transform-box: fill-box; transform-origin: center; }
+.art-wipe { transform-box: fill-box; transform-origin: left; }
+
+/* Before it scrolls into view: hide what is about to animate in. */
+.art-armed :is(.art-fade, .art-pop, .art-bar, .art-car-in) { opacity: 0; }
+.art-armed .art-draw { stroke-dashoffset: 1; }
+.art-armed .art-wipe { transform: scaleX(0); }
+
+.art-play .art-fade { animation: art-fade 0.5s var(--ease-out-expo) var(--d, 0s) both; }
+.art-play .art-pop { animation: art-pop 0.5s var(--ease-out-expo) var(--d) both; }
+.art-play .art-bar { animation: art-bar 0.5s var(--ease-out-expo) var(--d) both; }
+.art-play .art-draw { animation: art-draw 0.8s cubic-bezier(0.65, 0, 0.35, 1) var(--d) both; }
+.art-play .art-slow { animation-duration: 1.5s; }
+.art-play .art-pulse { animation: art-pulse 0.7s cubic-bezier(0.4, 0, 0.2, 1) var(--d) both; }
+.art-play .art-wipe { animation: art-wipe 0.8s var(--ease-out-expo) var(--d) both; }
+.art-play .art-car-in { animation: art-car-in 0.7s var(--ease-out-expo) var(--d) both; }
+.art-play .art-car-out { animation: art-car-out 0.8s cubic-bezier(0.5, 0, 0.75, 0) var(--d) both; }
+
+@keyframes art-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes art-pop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+@keyframes art-bar { from { opacity: 0; transform: scaleY(0.2); } to { opacity: 1; transform: none; } }
+@keyframes art-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes art-pulse { from { stroke-dashoffset: 0.1; } to { stroke-dashoffset: -1; } }
+@keyframes art-wipe { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes art-car-in { from { opacity: 0; transform: translateY(var(--from)); } to { opacity: 1; transform: none; } }
+@keyframes art-car-out {
+  0% { opacity: 1; transform: none; }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-62px); }
+}
+
+/* Stacking needs a wide and tall enough screen: otherwise a pinned card would
+   keep its "LIVE PROJECT" link permanently off-screen. */
+@media (min-width: 1024px) and (min-height: 720px), (min-width: 768px) and (min-height: 860px) {
+  .project-card {
     position: sticky;
     top: var(--sticky-top);
     z-index: var(--sticky-z);
+    transform: scale(calc(1 - var(--k) * 0.05));
+    transform-origin: 50% 0;
+    filter: brightness(calc(1 - var(--k) * 0.45));
   }
-}
-
-.no-mid-word-break {
-  overflow-wrap: normal;
-  word-break: normal;
 }
 
 /* Testimonials marquee */
@@ -132,6 +382,20 @@ footer[id] {
 
   html {
     scroll-behavior: auto;
+  }
+
+  .hero-heading > span,
+  .hero-pop,
+  .hero-tagline,
+  .hero-socials > a,
+  .floating-icon {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
   }
 }
 

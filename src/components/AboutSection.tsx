@@ -1,4 +1,3 @@
-import { motion, useReducedMotion } from "framer-motion";
 import { Cloud, Download, FolderOpen, MousePointer2, Wifi } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
 
@@ -7,9 +6,9 @@ function NeonGradientDefs() {
     <svg width="0" height="0" className="absolute" aria-hidden>
       <defs>
         <linearGradient id="about-neon-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#60a5fa" />
-          <stop offset="50%" stopColor="#a855f7" />
-          <stop offset="100%" stopColor="#ec4899" />
+          <stop offset="0%" style={{ stopColor: "var(--color-accent-from)" }} />
+          <stop offset="50%" style={{ stopColor: "var(--color-accent-via)" }} />
+          <stop offset="100%" style={{ stopColor: "var(--color-accent-to)" }} />
         </linearGradient>
       </defs>
     </svg>
@@ -19,26 +18,17 @@ function NeonGradientDefs() {
 function FloatingIcon({
   className,
   icon: Icon,
-  delay = 0,
+  delay,
 }: {
   className: string;
   icon: typeof Cloud;
-  delay?: number;
+  delay: number;
 }) {
-  const reduceMotion = useReducedMotion();
-
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.8 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true, amount: 0.4 }}
-      animate={reduceMotion ? undefined : { y: [0, -10, 0] }}
-      transition={{
-        opacity: { duration: 0.6, delay },
-        scale: { duration: 0.6, delay },
-        y: { duration: 4, repeat: Infinity, ease: "easeInOut", delay },
-      }}
-      className={`absolute hidden md:block ${className}`}
+    <div
+      aria-hidden
+      className={`floating-icon absolute hidden md:block ${className}`}
+      style={{ animationDelay: `${delay}s` }}
     >
       <Icon
         className="h-10 w-10"
@@ -46,10 +36,10 @@ function FloatingIcon({
         stroke="url(#about-neon-gradient)"
         style={{
           filter:
-            "drop-shadow(0 0 6px rgba(168,85,247,0.7)) drop-shadow(0 0 16px rgba(236,72,153,0.5))",
+            "drop-shadow(0 0 6px color-mix(in srgb, var(--color-accent-via) 70%, transparent)) drop-shadow(0 0 16px color-mix(in srgb, var(--color-accent-to) 50%, transparent))",
         }}
       />
-    </motion.div>
+    </div>
   );
 }
 
@@ -59,91 +49,55 @@ export default function AboutSection() {
 
   return (
     <>
-      <section
-        id="about"
-        className="relative mx-auto max-w-5xl overflow-hidden px-6 py-28 text-center md:px-10"
-      >
+      <section id="about" className="page-wrap section-block relative">
         <NeonGradientDefs />
-        <FloatingIcon icon={Cloud} className="left-6 top-6 -rotate-6" delay={0} />
-        <FloatingIcon icon={MousePointer2} className="right-6 top-6 rotate-6" delay={0.1} />
-        <FloatingIcon icon={Wifi} className="bottom-10 left-6 -rotate-3" delay={0.2} />
-        <FloatingIcon icon={FolderOpen} className="bottom-10 right-6 rotate-3" delay={0.3} />
+        <FloatingIcon icon={Cloud} className="top-(--section-gap) left-(--page-pad) -rotate-6" delay={0} />
+        <FloatingIcon icon={MousePointer2} className="top-(--section-gap) right-(--page-pad) rotate-6" delay={0.35} />
+        <FloatingIcon icon={Wifi} className="bottom-0 left-(--page-pad) -rotate-3" delay={0.7} />
+        <FloatingIcon icon={FolderOpen} className="right-(--page-pad) bottom-0 rotate-3" delay={1.05} />
 
-        <motion.h2
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.6 }}
-          className="chrome-gradient text-[3.375rem] font-bold uppercase tracking-tight sm:text-[4.05rem] md:text-[5.4rem]"
-        >
-          About Me
-        </motion.h2>
+        <h2 className="section-title chrome-gradient mb-0 text-center">About Me</h2>
 
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="no-mid-word-break mx-auto mt-4 max-w-2xl text-base leading-relaxed text-neutral-400 sm:text-lg"
-        >
+        <p className="mx-auto mt-4 max-w-2xl text-center text-base leading-relaxed text-neutral-400 sm:text-lg">
           {profile.bio}
-        </motion.p>
+        </p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mt-10 flex flex-wrap items-center justify-center gap-4"
-        >
-          {hasResume && (
+        {hasResume && (
+          <div className="mt-10 text-center">
             <a
               href={profile.resumeUrl}
               download
-              className="neon-outline-pill inline-flex items-center gap-2 rounded-full px-8 py-3 text-sm font-semibold text-white transition-transform duration-200 hover:scale-105"
+              className="neon-outline-pill inline-flex min-h-12 items-center gap-2 rounded-full px-8 text-sm font-semibold text-white"
             >
               Download Resume
               <Download className="h-4 w-4" />
             </a>
-          )}
-        </motion.div>
+          </div>
+        )}
       </section>
 
-      <section id="skills" className="mx-auto max-w-5xl px-6 pb-28 md:px-10">
-        <motion.h2
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.6 }}
-          className="chrome-gradient mb-10 text-[3.375rem] font-bold uppercase tracking-tight sm:text-[4.05rem] md:text-[5.4rem]"
-        >
-          Skills
-        </motion.h2>
-
-        <div className="grid gap-6 sm:grid-cols-2">
-          {skills.categories.map((category, index) => (
-            <motion.div
+      <section id="skills" className="page-wrap section-block">
+        <h2 className="section-title chrome-gradient">Skills</h2>
+        <div className="border-b border-white/10">
+          {skills.categories.map((category) => (
+            <div
               key={category.name}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.5, delay: index * 0.05 }}
-              className="rounded-2xl border border-white/10 bg-white/[0.02] p-6"
+              className="group grid gap-x-8 gap-y-3 border-t border-white/10 py-5 md:grid-cols-[15rem_1fr] md:py-7"
             >
-              <h4 className="mb-4 text-[1.05rem] font-semibold tracking-wide text-white">
+              <h3 className="text-lg font-semibold leading-[2.1rem] text-white transition-colors duration-200 group-hover:text-accent-from">
                 {category.name}
-              </h4>
-              <div className="flex flex-wrap gap-2">
+              </h3>
+              <ul className="flex flex-wrap gap-2">
                 {category.items.map((item) => (
-                  <span
+                  <li
                     key={item}
-                    className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[0.9rem] text-neutral-300"
+                    className="rounded-full border border-white/10 px-3.5 py-1 text-[0.9rem] text-neutral-300 transition-colors duration-200 hover:border-accent-via hover:bg-accent-via/10 hover:text-white"
                   >
                     {item}
-                  </span>
+                  </li>
                 ))}
-              </div>
-            </motion.div>
+              </ul>
+            </div>
           ))}
         </div>
       </section>

@@ -9,8 +9,37 @@
     "yearsOfExperience": 4,
     "bio": "Software Engineer with nearly four years of experience developing and supporting enterprise insurance solutions using XQuery, Java, SQL, and RESTful APIs. Experienced in document-generation systems, query optimisation, production deployments, Agile delivery, and cross-functional collaboration. MSc graduate in Artificial Intelligence with hands-on experience in machine learning, deep learning, natural language processing, big data processing, transformer models, generative AI, multimodal AI, and explainable AI, backed by AWS Certified AI Practitioner knowledge (Amazon Bedrock, SageMaker). Based in Cork, Ireland, eligible to work in Ireland (Stamp 1G), and open to relocation.",
     "avatarImage": "/avatar.png",
+    "avatarEyes": {
+      "imageSize": 700,
+      "eyes": [
+        {
+          "x": 272,
+          "y": 292,
+          "width": 60,
+          "height": 34,
+          "background": "/avatar-eyes/left-background.png",
+          "mask": "/avatar-eyes/left-mask.png",
+          "iris": "/avatar-eyes/left-iris.png",
+          "irisX": 284,
+          "irisY": 287,
+          "irisSize": 35
+        },
+        {
+          "x": 382,
+          "y": 280,
+          "width": 61,
+          "height": 33,
+          "background": "/avatar-eyes/right-background.png",
+          "mask": "/avatar-eyes/right-mask.png",
+          "iris": "/avatar-eyes/right-iris.png",
+          "irisX": 394,
+          "irisY": 275,
+          "irisSize": 35
+        }
+      ]
+    },
     "resumeUrl": "/resume.pdf",
-    "avatarSvg": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"g\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#a855f7\"/><stop offset=\"50%\" stop-color=\"#ec4899\"/><stop offset=\"100%\" stop-color=\"#f97316\"/></linearGradient></defs><circle cx=\"100\" cy=\"100\" r=\"98\" fill=\"#131313\" stroke=\"url(#g)\" stroke-width=\"2\"/><circle cx=\"100\" cy=\"100\" r=\"78\" fill=\"url(#g)\" opacity=\"0.12\"/><text x=\"50%\" y=\"54%\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-family=\"Kanit, sans-serif\" font-size=\"64\" font-weight=\"600\" fill=\"url(#g)\">AA</text></svg>",
+    "avatarSvg": "<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"g\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#e7eef2\"/><stop offset=\"50%\" stop-color=\"#9a9fa8\"/><stop offset=\"100%\" stop-color=\"#646973\"/></linearGradient></defs><circle cx=\"100\" cy=\"100\" r=\"98\" fill=\"#131313\" stroke=\"url(#g)\" stroke-width=\"2\"/><circle cx=\"100\" cy=\"100\" r=\"78\" fill=\"url(#g)\" opacity=\"0.12\"/><text x=\"50%\" y=\"54%\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-family=\"Kanit, sans-serif\" font-size=\"64\" font-weight=\"600\" fill=\"url(#g)\">AA</text></svg>",
     "social": {
       "github": "https://github.com/ft-anfaaz",
       "instagram": "https://www.instagram.com/ft.anfaaz?igsh=MXhiZGJpd2d6NWdqbw%3D%3D&utm_source=qr",
@@ -167,6 +196,7 @@
       "year": "2026",
       "link": "https://github.com/ft-anfaaz/multimodal-depression-pa-detection",
       "image": "",
+      "art": "fusion",
       "highlight": true
     },
     {
@@ -184,6 +214,7 @@
       "year": "2021",
       "link": "https://stockalyst.duckdns.org",
       "image": "",
+      "art": "forecast",
       "highlight": true
     },
     {
@@ -200,6 +231,7 @@
       "year": "2019",
       "link": "https://parking-manager.duckdns.org",
       "image": "",
+      "art": "parking",
       "highlight": true
     }
   ],
@@ -228,7 +260,7 @@
       "issuer": "Amazon Web Services",
       "date": "04 Dec. 2026",
       "image": "/certificates/aws-ai-practitioner.png",
-      "link": ""
+      "link": "https://www.credly.com/badges/66598ef0-0a55-46bf-9b29-1330d7253d20"
     },
     {
       "id": "infosys-sql",
