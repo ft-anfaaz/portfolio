@@ -5,6 +5,31 @@ import { useEffect, useRef } from "react";
 export default function CircuitBackground() {
   const root = useRef<HTMLDivElement>(null);
 
+  // A soft band of light that sits lower on the board the further down the page you are.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      el.style.setProperty("--sy", `${(progress * 100).toFixed(1)}%`);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  // The patch of light around the mouse (mouse screens only).
   useEffect(() => {
     const el = root.current;
     if (!el || !window.matchMedia("(hover: hover)").matches) return;
@@ -64,6 +89,8 @@ export default function CircuitBackground() {
   return (
     <div ref={root} aria-hidden className="circuit-bg">
       <div className="circuit-layer circuit-base" />
+      <div className="circuit-layer circuit-glow" />
+      <div className="circuit-layer circuit-scan" />
       <div className="circuit-layer circuit-lit" />
     </div>
   );
