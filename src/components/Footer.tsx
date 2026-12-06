@@ -80,7 +80,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 border-t border-white/10 py-6 text-xs text-neutral-400 sm:flex-row">
+      <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 pb-14 text-xs text-neutral-400 sm:flex-row">
         <p>© {new Date().getFullYear()} {profile.name}. All rights reserved.</p>
         <p>Built with React, TypeScript &amp; Tailwind CSS.</p>
       </div>

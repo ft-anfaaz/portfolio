@@ -1,4 +1,5 @@
 import { MotionConfig } from "framer-motion";
+import CircuitBackground from "./components/CircuitBackground";
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
 import AboutSection from "./components/AboutSection";
@@ -10,6 +11,7 @@ import ProjectsSection from "./components/ProjectsSection";
 import TestimonialsSection from "./components/TestimonialsSection";
 import Footer from "./components/Footer";
 import Timeline from "./components/Timeline";
+import StatusBar from "./components/StatusBar";
 import { useHeadingShine } from "./hooks/useHeadingShine";
 
 export default function App() {
@@ -17,7 +19,8 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#0c0c0c] text-white">
+      <div className="min-h-screen text-white">
+        <CircuitBackground />
         <Navbar />
         <main>
           <HeroSection />
@@ -32,6 +35,7 @@ export default function App() {
           <TestimonialsSection />
         </main>
         <Footer />
+        <StatusBar />
       </div>
     </MotionConfig>
   );

@@ -141,7 +141,7 @@ export default function HeroSection() {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onClick={wink}
-      className="relative isolate flex min-h-svh flex-col overflow-hidden px-(--page-pad) pt-[4.25rem] pb-7"
+      className="relative isolate flex min-h-svh flex-col overflow-hidden px-(--page-pad) pt-[4.25rem] pb-12"
     >
       <div
         aria-hidden
