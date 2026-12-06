@@ -15,12 +15,21 @@ function CertificationCard({
 
   const content = (
     <>
-      <div className="overflow-hidden rounded-xl border border-white/10">
+      <div
+        className="relative overflow-hidden rounded-xl border border-white/10"
+        onPointerMove={(event) => {
+          if (event.pointerType !== "mouse") return;
+          const box = event.currentTarget.getBoundingClientRect();
+          event.currentTarget.style.setProperty("--sx", `${event.clientX - box.left}px`);
+          event.currentTarget.style.setProperty("--sy", `${event.clientY - box.top}px`);
+        }}
+      >
         <img
           src={certification.image}
           alt={certification.title}
           className="aspect-[4/3] w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
         />
+        <span className="cert-shine" />
       </div>
 
       <div className="mt-4 flex items-start justify-between gap-3">
@@ -43,7 +52,7 @@ function CertificationCard({
   return (
     <div
       aria-hidden={isCopy || undefined}
-      className="mx-3 w-[320px] shrink-0 sm:w-[380px]"
+      className="cert-card mx-3 w-[320px] shrink-0 sm:w-[380px]"
     >
       {hasLink ? (
         <a
@@ -86,9 +95,9 @@ export default function CertificationsSection() {
         tabIndex={0}
         role="region"
         aria-label="Certificates, scroll sideways to see all"
-        className="overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="cert-strip overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div className="flex w-max">
+        <div className="flex w-max py-4">
           {Array.from({ length: copies }, (_, copy) =>
             certifications.map((certification) => (
               <CertificationCard

@@ -53,8 +53,14 @@ export interface Profile {
   specialization: string;
   location: string;
   yearsOfExperience: number;
+  /** Shown on the back of the ID card. */
+  workRights?: string;
+  /** The kind of role you want; shown on the ID card. */
+  lookingFor?: string;
   bio: string;
   avatarImage: string;
+  /** The photo on the ID card. Falls back to the avatar. */
+  idPhoto?: string;
   avatarEyes?: AvatarEyesData;
   avatarSvg: string;
   resumeUrl: string;
@@ -99,6 +105,8 @@ export interface Project {
 export interface Education {
   institution: string;
   degree: string;
+  /** A shorter line for the ID card. */
+  idLabel?: string;
   period: string;
   location: string;
   detail: string;

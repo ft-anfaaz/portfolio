@@ -1,55 +1,23 @@
-import { motion } from "framer-motion";
-import { Check, Cloud, Download, FolderOpen, MousePointer2, Wifi } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { Check, Download } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { usePortfolio } from "../hooks/usePortfolio";
-
-function NeonGradientDefs() {
-  return (
-    <svg width="0" height="0" className="absolute" aria-hidden>
-      <defs>
-        <linearGradient id="about-neon-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" style={{ stopColor: "var(--color-accent-from)" }} />
-          <stop offset="50%" style={{ stopColor: "var(--color-accent-via)" }} />
-          <stop offset="100%" style={{ stopColor: "var(--color-accent-to)" }} />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
-function FloatingIcon({
-  className,
-  icon: Icon,
-  delay,
-}: {
-  className: string;
-  icon: typeof Cloud;
-  delay: number;
-}) {
-  return (
-    <div
-      aria-hidden
-      className={`floating-icon absolute hidden md:block ${className}`}
-      style={{ animationDelay: `${delay}s` }}
-    >
-      <Icon
-        className="h-10 w-10"
-        strokeWidth={1.5}
-        stroke="url(#about-neon-gradient)"
-        style={{
-          filter:
-            "drop-shadow(0 0 6px color-mix(in srgb, var(--color-accent-via) 70%, transparent)) drop-shadow(0 0 16px color-mix(in srgb, var(--color-accent-to) 50%, transparent))",
-        }}
-      />
-    </div>
-  );
-}
+import { magnify, settle } from "../utils/magnify";
+import AboutTerminal from "./AboutTerminal";
+import IdCard, { type IdRow } from "./IdCard";
+import WordStrip from "./WordStrip";
 
 // The download link, which shows a tick for a moment after it is clicked.
 function ResumeButton({ href }: { href: string }) {
   const [started, setStarted] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  // The hover fill enters from the side the pointer came in on, and leaves by the side it exits.
+  const setWipeSide = (event: PointerEvent<HTMLAnchorElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--wipe-origin", event.clientX < box.left + box.width / 2 ? "left" : "right");
+  };
 
   const handleClick = () => {
     setStarted(true);
@@ -62,7 +30,9 @@ function ResumeButton({ href }: { href: string }) {
       href={href}
       download
       onClick={handleClick}
-      className="neon-outline-pill inline-flex min-h-12 items-center gap-2 rounded-full px-8 text-sm font-semibold text-white"
+      onPointerEnter={setWipeSide}
+      onPointerLeave={setWipeSide}
+      className="neon-outline-pill shine-sweep wipe-fill inline-flex min-h-12 items-center gap-2 rounded-full px-8 text-sm font-semibold text-white"
     >
       Download Resume
       <motion.span
@@ -82,30 +52,61 @@ function ResumeButton({ href }: { href: string }) {
 }
 
 export default function AboutSection() {
-  const { profile, skills } = usePortfolio();
+  const { profile, skills, education, experience } = usePortfolio();
   const hasResume = profile.resumeUrl.trim().length > 0;
+  const calm = useReducedMotion();
+
+  // Every skill appears in one of the two strips, never in both: they take alternate skills.
+  const allSkills = [...new Map(skills.categories.flatMap((c) => c.items).map((item) => [item.toLowerCase(), item])).values()];
+  const topWords = allSkills.filter((_, i) => i % 2 === 1);
+  const bottomWords = allSkills.filter((_, i) => i % 2 === 0);
+
+  // Everything on the ID card comes from the data.
+  const idRows: IdRow[] = [
+    { label: "Based in", value: profile.location },
+    ...(profile.workRights ? [{ label: "Work rights", value: profile.workRights }] : []),
+    {
+      label: "Experience",
+      value: `${profile.yearsOfExperience} years${experience[0] ? ` in ${experience[0].company.replace(/\s+Limited$/i, "")}` : ""}`,
+    },
+    ...(education[0] ? [{ label: "Education", value: education[0].idLabel ?? education[0].degree }] : []),
+    ...(profile.lookingFor ? [{ label: "Looking for", value: profile.lookingFor }] : []),
+  ];
+
+  const sectionRef = useRef<HTMLElement>(null);
+  // The glow behind the bio drifts a little against the scroll.
+  const { scrollYProgress: sectionProgress } = useScroll({ target: sectionRef, offset: ["start end", "end start"] });
+  const glowY = useTransform(sectionProgress, [0, 1], [70, -70]);
 
   return (
     <>
-      <section id="about" className="page-wrap section-block relative">
-        <NeonGradientDefs />
-        <FloatingIcon icon={Cloud} className="top-(--section-gap) left-(--page-pad) -rotate-6" delay={0} />
-        <FloatingIcon icon={MousePointer2} className="top-(--section-gap) right-(--page-pad) rotate-6" delay={0.35} />
-        <FloatingIcon icon={Wifi} className="bottom-0 left-(--page-pad) -rotate-3" delay={0.7} />
-        <FloatingIcon icon={FolderOpen} className="right-(--page-pad) bottom-0 rotate-3" delay={1.05} />
+      <WordStrip words={topWords} reverse className="mt-6" />
 
-        <h2 className="section-title chrome-gradient mb-0 text-center">About Me</h2>
+      <section ref={sectionRef} id="about" aria-label="About me" className="page-wrap section-block relative isolate pt-[clamp(1rem,2.5vw,1.75rem)]">
+        <div aria-hidden className="dot-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[46rem]" />
+        <motion.div
+          aria-hidden
+          style={{ y: calm ? 0 : glowY }}
+          className="pointer-events-none absolute inset-x-0 top-40 -z-10 h-[30rem] bg-[radial-gradient(ellipse_50%_50%_at_50%_50%,color-mix(in_srgb,var(--color-accent-via)_13%,transparent),transparent_72%)]"
+        />
 
-        <p className="mx-auto mt-4 max-w-2xl text-center text-base leading-relaxed text-neutral-400 sm:text-lg">
-          {profile.bio}
-        </p>
-
-        {hasResume && (
-          <div className="mt-10 text-center">
-            <ResumeButton href={profile.resumeUrl} />
-          </div>
-        )}
+        <div className="mx-auto grid max-w-5xl items-start gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
+          <AboutTerminal
+            title={`${profile.shortName.toLowerCase()}@portfolio: ~/about`}
+            bio={profile.bio}
+            resume={hasResume ? <ResumeButton href={profile.resumeUrl} /> : undefined}
+          />
+          <IdCard
+            name={profile.name}
+            role={profile.role}
+            specialization={profile.specialization}
+            photo={profile.idPhoto || profile.avatarImage}
+            rows={idRows}
+          />
+        </div>
       </section>
+
+      <WordStrip words={bottomWords} className="mt-[clamp(1rem,2.5vw,1.75rem)]" />
 
       <section id="skills" className="page-wrap section-block">
         <h2 className="section-title chrome-gradient">Skills</h2>
@@ -113,16 +114,19 @@ export default function AboutSection() {
           {skills.categories.map((category) => (
             <div
               key={category.name}
-              className="group grid gap-x-8 gap-y-3 border-t border-white/10 py-5 md:grid-cols-[15rem_1fr] md:py-7"
+              className="skill-row group grid gap-x-8 gap-y-3 border-t border-white/10 py-5 md:grid-cols-[15rem_1fr] md:py-7"
             >
-              <h3 className="text-lg font-semibold leading-[2.1rem] text-white transition-colors duration-200 group-hover:text-accent-from">
+              <h3
+                className="skill-title text-lg font-semibold leading-[2.1rem] text-white transition-colors duration-200 group-hover:text-accent-from"
+              >
                 {category.name}
               </h3>
-              <ul className="flex flex-wrap gap-2">
-                {category.items.map((item) => (
+              <ul className="flex flex-wrap gap-2" onPointerMove={magnify} onPointerLeave={settle}>
+                {category.items.map((item, i) => (
                   <li
                     key={item}
-                    className="rounded-full border border-white/10 px-3.5 py-1 text-[0.9rem] text-neutral-300 transition-colors duration-200 hover:border-accent-via hover:bg-accent-via/10 hover:text-white"
+                    style={{ "--i": Math.min(i, 14) } as CSSProperties}
+                    className="skill-chip rounded-full border border-white/10 px-3.5 py-1 text-[0.9rem] text-neutral-300 transition-[color,background-color,border-color,scale] duration-200 hover:border-accent-via hover:bg-accent-via/10 hover:text-white"
                   >
                     {item}
                   </li>

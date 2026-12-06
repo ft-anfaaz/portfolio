@@ -1,5 +1,21 @@
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import {
+  motion,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+} from "react";
+import { useIdleGlance } from "../hooks/useIdleGlance";
 import { usePortfolio } from "../hooks/usePortfolio";
 import { lookToward } from "../utils/avatarLook";
 import AvatarEyes from "./AvatarEyes";
@@ -54,6 +70,8 @@ function Headline({ text }: { text: string }) {
 const AVATAR_MAX_OFFSET = 28;
 const AVATAR_MAX_TILT = 14; // degrees
 const WINK_TILT = 5; // degrees the head leans while winking
+const GLANCE_SHIFT = 14; // pixels the head moves when it looks around by itself
+const GLANCE_TURN = 8; // degrees it turns then
 
 export default function HeroSection() {
   const { profile } = usePortfolio();
@@ -70,7 +88,19 @@ export default function HeroSection() {
   // The head also turns toward a nearby cursor, driven by the same springs.
   const range = [-AVATAR_MAX_OFFSET, AVATAR_MAX_OFFSET];
   const rotateX = useTransform(springY, range, [AVATAR_MAX_TILT, -AVATAR_MAX_TILT]);
-  const rotateY = useTransform(springX, range, [-AVATAR_MAX_TILT, AVATAR_MAX_TILT]);
+
+  // When the visitor is still, the head and eyes look around by themselves.
+  const glance = useMotionValue(0);
+  const springGlance = useSpring(glance, { stiffness: 90, damping: 20 });
+  const headX = useTransform([springX, springGlance], ([follow, idle]: number[]) => follow + idle * GLANCE_SHIFT);
+  const rotateY = useTransform(
+    [springX, springGlance],
+    ([follow, idle]: number[]) => (follow / AVATAR_MAX_OFFSET) * AVATAR_MAX_TILT + idle * GLANCE_TURN,
+  );
+  const avatarInView = useInView(avatarAreaRef);
+  const isCentred = useCallback(() => Math.abs(avatarX.get()) < 1 && Math.abs(avatarY.get()) < 1, [avatarX, avatarY]);
+  useIdleGlance(glance, !reduceMotion && avatarInView, isCentred);
+
   // A click or tap anywhere in the hero (except on a link) makes it wink and lean for a moment.
   const [winks, setWinks] = useState(0);
   const lean = useMotionValue(0);
@@ -86,7 +116,7 @@ export default function HeroSection() {
     leanTimer.current = window.setTimeout(() => lean.set(0), 420);
   };
 
-  const avatarStyle = { x: springX, y: springY, rotate: springLean, rotateX, rotateY, transformPerspective: 700 };
+  const avatarStyle = { x: headX, y: springY, rotate: springLean, rotateX, rotateY, transformPerspective: 700 };
 
   const handleMouseMove = (event: MouseEvent<HTMLElement>) => {
     const rect = avatarAreaRef.current?.getBoundingClientRect();
@@ -126,7 +156,7 @@ export default function HeroSection() {
           {hasAvatarImage ? (
             <motion.div style={avatarStyle} className="hero-avatar-photo relative">
               <img src={profile.avatarImage} alt={profile.name} className="block h-auto w-full" />
-              {profile.avatarEyes && <AvatarEyes {...profile.avatarEyes} winks={winks} />}
+              {profile.avatarEyes && <AvatarEyes {...profile.avatarEyes} winks={winks} glance={glance} />}
               {canWink && (
                 // Lets keyboard and screen-reader users wink too; the click reaches the section.
                 <button

@@ -10,8 +10,11 @@ import ProjectsSection from "./components/ProjectsSection";
 import TestimonialsSection from "./components/TestimonialsSection";
 import Footer from "./components/Footer";
 import Timeline from "./components/Timeline";
+import { useHeadingShine } from "./hooks/useHeadingShine";
 
 export default function App() {
+  useHeadingShine();
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#0c0c0c] text-white">

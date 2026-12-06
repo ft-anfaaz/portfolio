@@ -1,4 +1,4 @@
-import { animate, motion, useMotionValue, useReducedMotion, useSpring, type MotionValue } from "framer-motion";
+import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useId, useRef, useState } from "react";
 import type { AvatarEyesData } from "../types/portfolio";
 import { lookToward } from "../utils/avatarLook";
@@ -20,10 +20,16 @@ function shut(lid: MotionValue<number>, close: number, hold: number, open: numbe
 }
 
 // Irises and eyelids drawn over the avatar picture: the eyes follow a nearby
-// pointer, blink now and then, and one winks each time `winks` goes up.
+// pointer, blink now and then, one winks each time `winks` goes up, and all
+// look sideways while `glance` (-1 left to 1 right) is away from 0.
 // Renders nothing with reduced motion or until every layer has loaded, which
 // leaves the original picture showing.
-export default function AvatarEyes({ imageSize, eyes, winks }: AvatarEyesData & { winks: number }) {
+export default function AvatarEyes({
+  imageSize,
+  eyes,
+  winks,
+  glance,
+}: AvatarEyesData & { winks: number; glance: MotionValue<number> }) {
   const ref = useRef<SVGSVGElement>(null);
   const reduceMotion = useReducedMotion();
   const maskId = useId();
@@ -31,7 +37,8 @@ export default function AvatarEyes({ imageSize, eyes, winks }: AvatarEyesData & 
 
   const targetX = useMotionValue(0);
   const targetY = useMotionValue(0);
-  const x = useSpring(targetX, { stiffness: 260, damping: 26, mass: 0.4 });
+  const lookX = useTransform([targetX, glance], ([pointer, idle]: number[]) => pointer + idle * TRAVEL_X);
+  const x = useSpring(lookX, { stiffness: 260, damping: 26, mass: 0.4 });
   const y = useSpring(targetY, { stiffness: 260, damping: 26, mass: 0.4 });
 
   // 0 open, 1 closed; the first eye is the one on the left of the picture.
