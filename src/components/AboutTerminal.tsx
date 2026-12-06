@@ -62,7 +62,7 @@ export default function AboutTerminal({
   const seen = useInView(ref, { once: true, amount: 0.5 });
   const calm = useReducedMotion();
 
-  // 0 waiting · 1 typing cat · 2 the bio · 3 typing open · 4 the button · 5 end
+  // 0 waiting · 1 typing read · 2 the bio · 3 typing open · 4 the button · 5 end
   const last = 5;
   const [stage, setStage] = useState(0);
   const at = calm ? last : stage;
@@ -97,7 +97,7 @@ export default function AboutTerminal({
       </div>
 
       <div className="space-y-3 px-5 py-6 text-[0.85rem] leading-7 sm:px-8 sm:py-8 sm:text-[0.95rem]">
-        <Command text="cat about.txt" state={lineState(at, 1)} onDone={() => setStage(2)} />
+        <Command text="read about.txt" state={lineState(at, 1)} onDone={() => setStage(2)} />
         <div className={reveal(2)}>
           <ScrollLitText text={bio} className="leading-7" />
         </div>
