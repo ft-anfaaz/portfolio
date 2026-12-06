@@ -1,4 +1,6 @@
-import { Cloud, Download, FolderOpen, MousePointer2, Wifi } from "lucide-react";
+import { motion } from "framer-motion";
+import { Check, Cloud, Download, FolderOpen, MousePointer2, Wifi } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { usePortfolio } from "../hooks/usePortfolio";
 
 function NeonGradientDefs() {
@@ -43,6 +45,42 @@ function FloatingIcon({
   );
 }
 
+// The download link, which shows a tick for a moment after it is clicked.
+function ResumeButton({ href }: { href: string }) {
+  const [started, setStarted] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const handleClick = () => {
+    setStarted(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setStarted(false), 2200);
+  };
+
+  return (
+    <a
+      href={href}
+      download
+      onClick={handleClick}
+      className="neon-outline-pill inline-flex min-h-12 items-center gap-2 rounded-full px-8 text-sm font-semibold text-white"
+    >
+      Download Resume
+      <motion.span
+        key={started ? "done" : "idle"}
+        initial={started ? { scale: 0.4, opacity: 0 } : false}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 500, damping: 18 }}
+        className="flex"
+      >
+        {started ? <Check className="h-4 w-4" /> : <Download className="h-4 w-4" />}
+      </motion.span>
+      <span role="status" className="sr-only">
+        {started ? "Resume download started" : ""}
+      </span>
+    </a>
+  );
+}
+
 export default function AboutSection() {
   const { profile, skills } = usePortfolio();
   const hasResume = profile.resumeUrl.trim().length > 0;
@@ -64,14 +102,7 @@ export default function AboutSection() {
 
         {hasResume && (
           <div className="mt-10 text-center">
-            <a
-              href={profile.resumeUrl}
-              download
-              className="neon-outline-pill inline-flex min-h-12 items-center gap-2 rounded-full px-8 text-sm font-semibold text-white"
-            >
-              Download Resume
-              <Download className="h-4 w-4" />
-            </a>
+            <ResumeButton href={profile.resumeUrl} />
           </div>
         )}
       </section>

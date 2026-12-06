@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 
@@ -50,6 +51,13 @@ export default function Navbar() {
                 className="nav-link flex min-h-11 items-center text-xs font-medium tracking-[0.15em] text-neutral-400 transition-colors duration-200 hover:text-white aria-[current]:text-white"
               >
                 {item.label}
+                {current === item.href && (
+                  <motion.span
+                    layoutId="nav-underline"
+                    className="nav-underline"
+                    transition={{ type: "spring", stiffness: 420, damping: 38 }}
+                  />
+                )}
               </a>
             </li>
           ))}

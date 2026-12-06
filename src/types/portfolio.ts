@@ -10,6 +10,22 @@ export interface SocialLinksData {
 
 // Layers cut from the avatar picture so its eyes can move. Positions are in
 // pixels of that picture, so they must be redone if the picture changes.
+// A painted eyelid used for blinking. `columns` are x positions across the eye;
+// `top`, `open` and `closed` give the y of the lid fold, the open lid edge and
+// the shut lid edge at each of them.
+export interface AvatarEyelidData {
+  image: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  outer: string; // "left" or "right": the side of the outer eye corner
+  columns: number[];
+  top: number[];
+  open: number[];
+  closed: number[];
+}
+
 export interface AvatarEye {
   x: number;
   y: number;
@@ -21,6 +37,7 @@ export interface AvatarEye {
   irisX: number;
   irisY: number;
   irisSize: number;
+  lid?: AvatarEyelidData;
 }
 
 export interface AvatarEyesData {

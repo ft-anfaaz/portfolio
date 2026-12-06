@@ -1,17 +1,29 @@
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { animate, motion, useMotionValue, useReducedMotion, useSpring, type MotionValue } from "framer-motion";
 import { useEffect, useId, useRef, useState } from "react";
 import type { AvatarEyesData } from "../types/portfolio";
 import { lookToward } from "../utils/avatarLook";
+import AvatarEyelid from "./AvatarEyelid";
 
 // How far an iris may travel, in pixels of the avatar image.
 const TRAVEL_X = 6.5;
 const TRAVEL_UP = 3;
 const TRAVEL_DOWN = 3.5;
 
-// Irises drawn over the avatar picture so they can follow a nearby pointer.
+// Closes and reopens one eyelid; times are in seconds.
+function shut(lid: MotionValue<number>, close: number, hold: number, open: number) {
+  const duration = close + hold + open;
+  animate(lid, [lid.get(), 1, 1, 0], {
+    duration,
+    times: [0, close / duration, (close + hold) / duration, 1],
+    ease: ["easeIn", "linear", "easeOut"],
+  });
+}
+
+// Irises and eyelids drawn over the avatar picture: the eyes follow a nearby
+// pointer, blink now and then, and one winks each time `winks` goes up.
 // Renders nothing with reduced motion or until every layer has loaded, which
 // leaves the original picture showing.
-export default function AvatarEyes({ imageSize, eyes }: AvatarEyesData) {
+export default function AvatarEyes({ imageSize, eyes, winks }: AvatarEyesData & { winks: number }) {
   const ref = useRef<SVGSVGElement>(null);
   const reduceMotion = useReducedMotion();
   const maskId = useId();
@@ -22,10 +34,44 @@ export default function AvatarEyes({ imageSize, eyes }: AvatarEyesData) {
   const x = useSpring(targetX, { stiffness: 260, damping: 26, mass: 0.4 });
   const y = useSpring(targetY, { stiffness: 260, damping: 26, mass: 0.4 });
 
+  // 0 open, 1 closed; the first eye is the one on the left of the picture.
+  const firstLid = useMotionValue(0);
+  const secondLid = useMotionValue(0);
+
+  useEffect(() => {
+    if (!ready || reduceMotion) return;
+    const lids = [firstLid, secondLid];
+    const blink = () => {
+      if (lids.some((lid) => lid.isAnimating())) return; // don't cut off a wink
+      lids.forEach((lid) => shut(lid, 0.075, 0.045, 0.14));
+    };
+    let next = 0;
+    let again = 0;
+    const schedule = () => {
+      next = window.setTimeout(
+        () => {
+          blink();
+          if (Math.random() < 0.15) again = window.setTimeout(blink, 380); // a double blink
+          schedule();
+        },
+        2500 + Math.random() * 3500,
+      );
+    };
+    schedule();
+    return () => {
+      window.clearTimeout(next);
+      window.clearTimeout(again);
+    };
+  }, [ready, reduceMotion, firstLid, secondLid]);
+
+  useEffect(() => {
+    if (winks > 0) shut(secondLid, 0.1, 0.26, 0.17);
+  }, [winks, secondLid]);
+
   useEffect(() => {
     let cancelled = false;
     const loads = eyes
-      .flatMap((eye) => [eye.background, eye.mask, eye.iris])
+      .flatMap((eye) => [eye.background, eye.mask, eye.iris, ...(eye.lid ? [eye.lid.image] : [])])
       .map((src) => {
         const image = new Image();
         image.src = src;
@@ -96,6 +142,7 @@ export default function AvatarEyes({ imageSize, eyes }: AvatarEyesData) {
               <image href={eye.iris} x={eye.irisX} y={eye.irisY} width={eye.irisSize} height={eye.irisSize} />
             </motion.g>
           </g>
+          {eye.lid && <AvatarEyelid lid={eye.lid} amount={i === 0 ? firstLid : secondLid} />}
         </g>
       ))}
     </svg>

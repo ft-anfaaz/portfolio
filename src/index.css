@@ -81,19 +81,12 @@ body {
   position: relative;
 }
 
-.nav-link::after {
-  content: "";
+/* One underline that glides from link to link (see Navbar). */
+.nav-underline {
   position: absolute;
   inset: auto 0 7px;
   height: 2px;
   background: linear-gradient(90deg, var(--color-accent-from), var(--color-accent-via), var(--color-accent-to));
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.35s var(--ease-out-expo);
-}
-
-.nav-link[aria-current]::after {
-  transform: scaleX(1);
 }
 
 /* Hero */
@@ -106,20 +99,30 @@ body {
   );
 }
 
-/* 5.72 is the width of "Hi, I'm Anfaz" in ems: it makes the name span the page.
+/* 5.745 is the width of "Hi, I'm Anfaz" in ems, letter by letter: it makes the name span the page.
    Change it if profile.shortName changes length. */
 .hero-heading {
-  font-size: min(calc((100vw - 2 * var(--page-pad)) / 5.72), 27vh);
+  font-size: min(calc((100vw - 2 * var(--page-pad)) / 5.745), 27vh);
   white-space: nowrap;
 }
 
 .hero-heading > span {
   display: block;
+}
+
+.hero-word {
+  display: inline-block;
+}
+
+/* Each letter carries the gradient, which only changes top to bottom, so the
+   name looks the same as one block of text. */
+.hero-letter {
+  display: inline-block;
   background: linear-gradient(180deg, #646973 0%, #bbccd7 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  animation: hero-rise 0.9s var(--ease-out-expo) both;
+  animation: hero-rise 0.8s var(--ease-out-expo) calc(var(--i) * 45ms) both;
 }
 
 .hero-avatar-photo {
@@ -384,7 +387,7 @@ body {
     scroll-behavior: auto;
   }
 
-  .hero-heading > span,
+  .hero-letter,
   .hero-pop,
   .hero-tagline,
   .hero-socials > a,

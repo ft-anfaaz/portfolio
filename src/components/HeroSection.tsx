@@ -1,5 +1,5 @@
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import { useRef, type MouseEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { usePortfolio } from "../hooks/usePortfolio";
 import { lookToward } from "../utils/avatarLook";
 import AvatarEyes from "./AvatarEyes";
@@ -27,8 +27,33 @@ function NeonGradientDefs() {
   );
 }
 
+// The headline, with each letter in its own span so the letters can rise one after another.
+function Headline({ text }: { text: string }) {
+  const words = text.split(" ");
+  const firstLetter = words.map((_, i) => words.slice(0, i).join("").length);
+  return (
+    <h1 aria-label={text} className="hero-heading w-full font-semibold uppercase leading-[1.05] tracking-tight">
+      <span aria-hidden>
+        {words.map((word, w) => (
+          <Fragment key={w}>
+            {w > 0 && " "}
+            <span className="hero-word">
+              {[...word].map((letter, i) => (
+                <span key={i} className="hero-letter" style={{ "--i": firstLetter[w] + i } as CSSProperties}>
+                  {letter}
+                </span>
+              ))}
+            </span>
+          </Fragment>
+        ))}
+      </span>
+    </h1>
+  );
+}
+
 const AVATAR_MAX_OFFSET = 28;
 const AVATAR_MAX_TILT = 14; // degrees
+const WINK_TILT = 5; // degrees the head leans while winking
 
 export default function HeroSection() {
   const { profile } = usePortfolio();
@@ -46,7 +71,22 @@ export default function HeroSection() {
   const range = [-AVATAR_MAX_OFFSET, AVATAR_MAX_OFFSET];
   const rotateX = useTransform(springY, range, [AVATAR_MAX_TILT, -AVATAR_MAX_TILT]);
   const rotateY = useTransform(springX, range, [-AVATAR_MAX_TILT, AVATAR_MAX_TILT]);
-  const avatarStyle = { x: springX, y: springY, rotateX, rotateY, transformPerspective: 700 };
+  // A click or tap anywhere in the hero (except on a link) makes it wink and lean for a moment.
+  const [winks, setWinks] = useState(0);
+  const lean = useMotionValue(0);
+  const springLean = useSpring(lean, { stiffness: 200, damping: 14 });
+  const leanTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(leanTimer.current), []);
+  const canWink = !reduceMotion && profile.avatarEyes?.eyes.some((eye) => eye.lid);
+  const wink = (event: MouseEvent<HTMLElement>) => {
+    if (!canWink || (event.target as Element).closest("a")) return;
+    setWinks((count) => count + 1);
+    lean.set(WINK_TILT);
+    window.clearTimeout(leanTimer.current);
+    leanTimer.current = window.setTimeout(() => lean.set(0), 420);
+  };
+
+  const avatarStyle = { x: springX, y: springY, rotate: springLean, rotateX, rotateY, transformPerspective: 700 };
 
   const handleMouseMove = (event: MouseEvent<HTMLElement>) => {
     const rect = avatarAreaRef.current?.getBoundingClientRect();
@@ -70,6 +110,7 @@ export default function HeroSection() {
       id="home"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      onClick={wink}
       className="relative isolate flex min-h-svh flex-col overflow-hidden px-(--page-pad) pt-[4.25rem] pb-7"
     >
       <div
@@ -78,16 +119,22 @@ export default function HeroSection() {
       />
       <NeonGradientDefs />
 
-      <h1 className="hero-heading w-full font-semibold uppercase leading-[1.05] tracking-tight">
-        <span>Hi, I&apos;m {profile.shortName}</span>
-      </h1>
+      <Headline text={`Hi, I'm ${profile.shortName}`} />
 
       <div className="flex flex-1 items-center justify-center">
         <div ref={avatarAreaRef} className="hero-pop">
           {hasAvatarImage ? (
             <motion.div style={avatarStyle} className="hero-avatar-photo relative">
               <img src={profile.avatarImage} alt={profile.name} className="block h-auto w-full" />
-              {profile.avatarEyes && <AvatarEyes {...profile.avatarEyes} />}
+              {profile.avatarEyes && <AvatarEyes {...profile.avatarEyes} winks={winks} />}
+              {canWink && (
+                // Lets keyboard and screen-reader users wink too; the click reaches the section.
+                <button
+                  type="button"
+                  aria-label="Make the avatar wink"
+                  className="absolute top-[3%] left-[24%] h-[71%] w-[52%] cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-white/60"
+                />
+              )}
             </motion.div>
           ) : (
             <motion.div
