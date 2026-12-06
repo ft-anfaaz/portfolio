@@ -1,6 +1,7 @@
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import type { MouseEvent } from "react";
+import { useRef, type MouseEvent } from "react";
 import { usePortfolio } from "../hooks/usePortfolio";
+import { lookToward } from "../utils/avatarLook";
 import AvatarEyes from "./AvatarEyes";
 import SocialLinks from "./SocialLinks";
 
@@ -34,24 +35,29 @@ export default function HeroSection() {
   const hasAvatarImage = profile.avatarImage.trim().length > 0;
 
   const reduceMotion = useReducedMotion();
+  // Stays put while the head moves, so distances are measured from it.
+  const avatarAreaRef = useRef<HTMLDivElement>(null);
   const avatarX = useMotionValue(0);
   const avatarY = useMotionValue(0);
   const springX = useSpring(avatarX, { stiffness: 150, damping: 15, mass: 0.5 });
   const springY = useSpring(avatarY, { stiffness: 150, damping: 15, mass: 0.5 });
 
-  // The head also turns toward the cursor, driven by the same springs.
+  // The head also turns toward a nearby cursor, driven by the same springs.
   const range = [-AVATAR_MAX_OFFSET, AVATAR_MAX_OFFSET];
   const rotateX = useTransform(springY, range, [AVATAR_MAX_TILT, -AVATAR_MAX_TILT]);
   const rotateY = useTransform(springX, range, [-AVATAR_MAX_TILT, AVATAR_MAX_TILT]);
   const avatarStyle = { x: springX, y: springY, rotateX, rotateY, transformPerspective: 700 };
 
   const handleMouseMove = (event: MouseEvent<HTMLElement>) => {
-    if (reduceMotion) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const relX = (event.clientX - rect.left) / rect.width - 0.5;
-    const relY = (event.clientY - rect.top) / rect.height - 0.5;
-    avatarX.set(relX * AVATAR_MAX_OFFSET * 2);
-    avatarY.set(relY * AVATAR_MAX_OFFSET * 2);
+    const rect = avatarAreaRef.current?.getBoundingClientRect();
+    if (reduceMotion || !rect) return;
+    // The point between the eyes sits at 51% across and 43% down the square picture.
+    const look = lookToward(
+      event.clientX - (rect.left + rect.width * 0.51),
+      event.clientY - (rect.top + rect.width * 0.43),
+    );
+    avatarX.set(look.x * AVATAR_MAX_OFFSET);
+    avatarY.set(look.y * AVATAR_MAX_OFFSET);
   };
 
   const handleMouseLeave = () => {
@@ -77,7 +83,7 @@ export default function HeroSection() {
       </h1>
 
       <div className="flex flex-1 items-center justify-center">
-        <div className="hero-pop">
+        <div ref={avatarAreaRef} className="hero-pop">
           {hasAvatarImage ? (
             <motion.div style={avatarStyle} className="hero-avatar-photo relative">
               <img src={profile.avatarImage} alt={profile.name} className="block h-auto w-full" />

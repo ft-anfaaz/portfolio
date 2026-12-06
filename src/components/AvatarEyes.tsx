@@ -1,15 +1,14 @@
 import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { useEffect, useId, useRef, useState } from "react";
 import type { AvatarEyesData } from "../types/portfolio";
+import { lookToward } from "../utils/avatarLook";
 
 // How far an iris may travel, in pixels of the avatar image.
 const TRAVEL_X = 6.5;
 const TRAVEL_UP = 3;
 const TRAVEL_DOWN = 3.5;
-// Pointer distance (screen pixels) at which the eyes are turned all the way.
-const FULL_TURN_DISTANCE = 320;
 
-// Irises drawn over the avatar picture so they can follow the pointer.
+// Irises drawn over the avatar picture so they can follow a nearby pointer.
 // Renders nothing with reduced motion or until every layer has loaded, which
 // leaves the original picture showing.
 export default function AvatarEyes({ imageSize, eyes }: AvatarEyesData) {
@@ -61,10 +60,9 @@ export default function AvatarEyes({ imageSize, eyes }: AvatarEyesData) {
       );
       const dx = event.clientX - (box.left + (centre.x / imageSize) * box.width);
       const dy = event.clientY - (box.top + (centre.y / imageSize) * box.height);
-      const distance = Math.hypot(dx, dy) || 1;
-      const reach = Math.min(1, distance / FULL_TURN_DISTANCE);
-      targetX.set((dx / distance) * reach * TRAVEL_X);
-      targetY.set((dy / distance) * reach * (dy < 0 ? TRAVEL_UP : TRAVEL_DOWN));
+      const direction = lookToward(dx, dy);
+      targetX.set(direction.x * TRAVEL_X);
+      targetY.set(direction.y * (dy < 0 ? TRAVEL_UP : TRAVEL_DOWN));
     };
     const lift = (event: PointerEvent) => event.pointerType !== "mouse" && rest();
 
