@@ -12,6 +12,7 @@ import TestimonialsSection from "./components/TestimonialsSection";
 import Footer from "./components/Footer";
 import Timeline from "./components/Timeline";
 import StatusBar from "./components/StatusBar";
+import BackToTop from "./components/BackToTop";
 import { useHeadingShine } from "./hooks/useHeadingShine";
 
 export default function App() {
@@ -35,6 +36,7 @@ export default function App() {
           <TestimonialsSection />
         </main>
         <Footer />
+        <BackToTop />
         <StatusBar />
       </div>
     </MotionConfig>

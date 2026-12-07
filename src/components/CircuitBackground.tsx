@@ -92,6 +92,7 @@ export default function CircuitBackground() {
       <div className="circuit-layer circuit-glow" />
       <div className="circuit-layer circuit-scan" />
       <div className="circuit-layer circuit-lit" />
+      <div className="circuit-blur" />
     </div>
   );
 }

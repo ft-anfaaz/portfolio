@@ -17,9 +17,9 @@ function useTyping(text: string, running: boolean, onDone: () => void) {
     const step = () => {
       typed += 1;
       setCount(typed);
-      timer = window.setTimeout(typed >= text.length ? () => finished.current() : step, typed >= text.length ? 350 : 40 + Math.random() * 45);
+      timer = window.setTimeout(typed >= text.length ? () => finished.current() : step, typed >= text.length ? 250 : 20 + Math.random() * 25);
     };
-    timer = window.setTimeout(step, 300);
+    timer = window.setTimeout(step, 200);
     return () => window.clearTimeout(timer);
   }, [running, text]);
 
@@ -76,7 +76,7 @@ export default function AboutTerminal({
     if (calm) return;
     const next = stage === 2 ? (resume ? 3 : last) : stage === 4 ? last : 0;
     if (!next) return;
-    const timer = window.setTimeout(() => setStage(next), 700);
+    const timer = window.setTimeout(() => setStage(next), 500);
     return () => window.clearTimeout(timer);
   }, [stage, calm, resume]);
 

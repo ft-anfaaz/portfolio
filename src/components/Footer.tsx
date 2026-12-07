@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useInView } from "framer-motion";
 import { Check, Copy, Phone } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
+import CorkMap from "./CorkMap";
 import SocialLinks from "./SocialLinks";
 
 const NAV_LINKS = [
@@ -14,6 +16,9 @@ const NAV_LINKS = [
 export default function Footer() {
   const { profile } = usePortfolio();
   const [copied, setCopied] = useState(false);
+  const traceRef = useRef<HTMLDivElement>(null);
+  // The circuit pulse runs once, when the top border is well inside the screen.
+  const traced = useInView(traceRef, { once: true, margin: "0px 0px -15% 0px" });
 
   const handleCopyEmail = async () => {
     if (!profile.social.email) return;
@@ -27,12 +32,24 @@ export default function Footer() {
   };
 
   return (
-    <footer id="contact" className="mt-(--section-gap) border-t border-white/10 bg-[#0c0c0c] px-6 pt-20 md:px-10">
+    <footer id="contact" className="relative mt-(--section-gap) border-t border-white/10 px-6 pt-20 md:px-10">
+      {/* Two pulses run in along the top border and meet in the middle, like a signal on a circuit. */}
+      <div ref={traceRef} aria-hidden data-in={traced || undefined} className="trace">
+        <span className="trace-arm">
+          <span className="trace-head" />
+        </span>
+        <span className="trace-arm trace-arm-right">
+          <span className="trace-head" />
+        </span>
+        <span className="trace-node" />
+      </div>
+
       <div className="mx-auto grid max-w-5xl grid-cols-1 gap-12 pb-16 sm:grid-cols-3">
         <div>
           <p className="chrome-gradient mb-3 text-2xl font-semibold uppercase">{profile.name}</p>
           <p className="mb-1 text-sm text-neutral-400">{profile.specialization}</p>
           <p className="text-sm text-neutral-400">{profile.location}</p>
+          <CorkMap className="mt-6 w-36 text-neutral-400" />
         </div>
 
         <div>
@@ -42,9 +59,16 @@ export default function Footer() {
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className="text-sm text-neutral-400 transition-colors duration-200 hover:text-white"
+                  className="inline-block text-sm text-neutral-400 transition-colors duration-200 hover:text-white"
                 >
-                  {link.label}
+                  <span className="link-roll">
+                    <span className="link-roll-track">
+                      <span>{link.label}</span>
+                      <span aria-hidden className="text-white">
+                        {link.label}
+                      </span>
+                    </span>
+                  </span>
                 </a>
               </li>
             ))}
@@ -76,7 +100,7 @@ export default function Footer() {
             </p>
           )}
 
-          <SocialLinks social={profile.social} />
+          <SocialLinks social={profile.social} dock />
         </div>
       </div>
 

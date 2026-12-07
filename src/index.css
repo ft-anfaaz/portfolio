@@ -104,6 +104,20 @@ body {
 .hero-heading {
   font-size: min(calc((100vw - 2 * var(--page-pad)) / 5.745), 27vh);
   white-space: nowrap;
+  /* The light that follows the mouse across the letters fades in and out. */
+  transition: --sheen 0.35s ease;
+  /* The whole name fades as the page scrolls (--spread is set from the scroll position). */
+  opacity: calc(1 - var(--spread, 0) * 0.85);
+}
+
+@property --sheen {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.hero-heading[data-sheen] {
+  --sheen: 1;
 }
 
 .hero-heading > span {
@@ -117,12 +131,48 @@ body {
 /* Each letter carries the gradient, which only changes top to bottom, so the
    name looks the same as one block of text. */
 .hero-letter {
+  --w: 0;
+  --sx: -999px;
+  --sy: -999px;
+  position: relative;
   display: inline-block;
-  background: linear-gradient(180deg, #646973 0%, #bbccd7 100%);
+  /* A white glow under the mouse, over the silver gradient. */
+  background:
+    radial-gradient(circle 0.85em at var(--sx) var(--sy), rgb(255 255 255 / calc(var(--sheen) * 0.95)), transparent) no-repeat 0 0 / 100% 100%,
+    linear-gradient(180deg, #646973 0%, #bbccd7 100%) no-repeat 0 0 / 100% 100%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  animation: hero-rise 0.8s var(--ease-out-expo) calc(var(--i) * 45ms) both;
+  /* Letters lift near the mouse, and fan out from the middle as the page scrolls. */
+  translate: calc(var(--spread, 0) * var(--c, 0) * 0.16em) calc(var(--w) * -0.06em);
+  transition: translate 0.2s ease-out;
+  /* Rises as an outline, then fills with silver (hero-rise, hero-fill). */
+  -webkit-text-stroke: 1.5px transparent;
+  animation:
+    hero-rise 0.8s var(--ease-out-expo) calc(var(--i) * 45ms) both,
+    hero-fill 0.7s ease-out calc(var(--i) * 45ms + 0.45s) both;
+}
+
+@keyframes hero-rise {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(0.35em);
+  }
+  to {
+    clip-path: inset(0 0 -10% 0);
+    transform: none;
+  }
+}
+
+@keyframes hero-fill {
+  from {
+    background-size: 100% 100%, 0% 100%;
+    -webkit-text-stroke-color: #9a9fa8;
+  }
+  to {
+    background-size: 100% 100%, 100% 100%;
+    -webkit-text-stroke-color: transparent;
+  }
 }
 
 .hero-avatar-photo {
@@ -159,17 +209,6 @@ body {
 
 .hero-socials > a:hover {
   transform: translateY(-6px);
-}
-
-@keyframes hero-rise {
-  from {
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(0.35em);
-  }
-  to {
-    clip-path: inset(0 0 -10% 0);
-    transform: none;
-  }
 }
 
 @keyframes hero-pop {
@@ -386,13 +425,20 @@ body {
   z-index: -10;
   overflow: hidden;
   pointer-events: none;
-  /* Dimmer behind the content column (70rem, centred), full strength in the margins either side. */
+}
+
+/* Behind the content column (70rem, centred) the board is blurred and dimmed to 50%;
+   this eases off towards the margins, where it is sharp and at full strength. */
+.circuit-blur {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(1.5px) brightness(0.5);
   mask-image: linear-gradient(
     90deg,
-    #000 calc(50% - 40rem),
-    rgb(0 0 0 / 0.28) calc(50% - 33rem),
-    rgb(0 0 0 / 0.28) calc(50% + 33rem),
-    #000 calc(50% + 40rem)
+    transparent calc(50% - 42rem),
+    #000 calc(50% - 35rem),
+    #000 calc(50% + 35rem),
+    transparent calc(50% + 42rem)
   );
 }
 
@@ -419,14 +465,14 @@ body {
   mask-image: linear-gradient(110deg, transparent 38%, #000 50%, transparent 62%);
   mask-size: 300% 100%;
   mask-repeat: no-repeat;
-  animation: circuit-scan 14s linear infinite;
+  animation: circuit-scan 20s linear infinite;
 }
 
 @keyframes circuit-scan {
   0% {
     mask-position: 0% 0;
   }
-  55%,
+  20%,
   100% {
     mask-position: 100% 0;
   }
@@ -451,6 +497,423 @@ body {
 @media (hover: none) {
   .circuit-lit {
     display: none;
+  }
+}
+
+/* Services: a lifting card with a shining top line, a rolling number and a small drawing. */
+.service-card,
+.project-card {
+  --mx: 50%;
+  transition: translate 0.35s var(--ease-out-expo);
+}
+
+/* The top line, lit around the mouse (also used on the project cards). */
+.shine-rule {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent calc(var(--mx) - 120px),
+    var(--color-accent-from) var(--mx),
+    transparent calc(var(--mx) + 120px)
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+@media (hover: hover) {
+  .service-card:hover,
+  .project-card:hover {
+    translate: 0 -3px;
+  }
+
+  .service-card:hover .shine-rule,
+  .project-card:hover .shine-rule {
+    opacity: 1;
+  }
+}
+
+/* The number: three copies in a column, so rolling up twice lands on the same one. */
+.num-roll {
+  --h: 2.5rem;
+  display: block;
+  height: var(--h);
+  overflow: hidden;
+  font-size: var(--h);
+  line-height: var(--h);
+}
+
+.num-roll-track {
+  display: flex;
+  flex-direction: column;
+}
+
+.num-roll-track > span {
+  display: block;
+  height: var(--h);
+}
+
+@keyframes num-roll {
+  to {
+    transform: translateY(calc(var(--h) * -2));
+  }
+}
+
+/* The drawings: shown dim and complete, and played when the card is hovered. */
+.service-art {
+  width: 7rem;
+  height: 3.5rem;
+  flex: none;
+  overflow: visible;
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+}
+
+.service-art * {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sa-line,
+.sa-bar {
+  fill: var(--color-accent-via);
+}
+
+.sa-stroke {
+  fill: none;
+  stroke: var(--color-accent-via);
+  stroke-width: 1.5;
+}
+
+.sa-edge {
+  stroke: var(--color-accent-to);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.sa-node {
+  fill: var(--color-accent-to);
+  stroke: var(--color-accent-via);
+  stroke-width: 1.2;
+}
+
+.sa-caret {
+  fill: var(--color-accent-from);
+}
+
+.sa-type {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.sa-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.sa-node {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sa-arrow {
+  stroke-dasharray: 1;
+}
+
+@keyframes sa-type {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes sa-grow {
+  from {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes sa-pulse {
+  40% {
+    transform: scale(1.5);
+    fill: var(--color-accent-from);
+  }
+}
+
+@keyframes sa-flash {
+  40% {
+    opacity: 1;
+    stroke: var(--color-accent-via);
+  }
+}
+
+@keyframes sa-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (hover: none) {
+  .service-art {
+    opacity: 0.85;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .service-card:hover .num-roll-track {
+    animation: num-roll 0.75s var(--ease-out-expo);
+  }
+
+  .service-card:hover .service-art {
+    opacity: 1;
+  }
+
+  .service-card:hover .sa-type {
+    animation: sa-type 0.6s var(--ease-out-expo) both;
+    animation-delay: calc(var(--i) * 90ms);
+  }
+
+  .service-card:hover .sa-bar {
+    animation: sa-grow 0.7s var(--ease-out-expo) both;
+    animation-delay: calc(var(--i) * 70ms);
+  }
+
+  .service-card:hover .sa-node {
+    animation: sa-pulse 0.9s ease-out both;
+    animation-delay: calc(var(--l) * 0.22s);
+  }
+
+  .service-card:hover .sa-edge {
+    animation: sa-flash 0.9s ease-out both;
+    animation-delay: calc(var(--l) * 0.22s);
+  }
+
+  .service-card:hover .sa-arrow {
+    animation: sa-draw 0.6s ease-out 0.15s both;
+  }
+
+  .service-card:hover .sa-caret {
+    animation: term-blink 1s steps(1) infinite;
+  }
+}
+
+/* Contact: a map of Ireland in dots, with a pulsing pin on Cork. */
+.cork-map {
+  display: block;
+  overflow: visible;
+}
+
+/* Contact: two pulses run in along the footer's top border and meet in the middle. */
+.trace {
+  pointer-events: none;
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+}
+
+.trace-arm {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 50%;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.trace-arm-right {
+  inset: 0 0 0 auto;
+  transform: scaleX(-1);
+}
+
+.trace-head {
+  display: block;
+  width: 220px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-accent-via) 75%, #fff);
+  translate: -220px 0;
+  opacity: 0;
+}
+
+.trace-node {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  background: var(--color-accent-from);
+  box-shadow: 0 0 8px var(--color-accent-from);
+  opacity: 0;
+}
+
+.trace-node::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid var(--color-accent-from);
+  opacity: 0;
+}
+
+.trace[data-in] .trace-head {
+  animation: trace-run 1.5s cubic-bezier(0.55, 0.05, 0.25, 1) both;
+}
+
+.trace[data-in] .trace-node {
+  animation: trace-node 0.5s ease-out 1.4s both;
+}
+
+.trace[data-in] .trace-node::after {
+  animation: trace-ping 1.1s ease-out 1.45s both;
+}
+
+@keyframes trace-run {
+  0% {
+    translate: -220px 0;
+    opacity: 0;
+  }
+  8%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    translate: calc(100cqw - 220px) 0;
+    opacity: 0;
+  }
+}
+
+@keyframes trace-node {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+  to {
+    opacity: 0.75;
+    scale: 1;
+  }
+}
+
+@keyframes trace-ping {
+  from {
+    opacity: 0.8;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-head {
+    display: none;
+  }
+
+  .trace-node {
+    opacity: 0.5;
+  }
+
+  .trace[data-in] .trace-node,
+  .trace[data-in] .trace-node::after {
+    animation: none;
+  }
+}
+
+.cork-dot {
+  fill: var(--color-accent-from);
+  opacity: var(--o, 0.24);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* The dots appear outward from Cork, nearest first (--d is the delay in ms). */
+.cork-map[data-in] .cork-dot {
+  animation: cork-dot-in 0.7s var(--ease-out-expo) both;
+  animation-delay: calc(var(--d) * 1ms);
+}
+
+@keyframes cork-dot-in {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+.cork-pin {
+  fill: #34d399;
+}
+
+.cork-ring {
+  fill: none;
+  stroke: #34d399;
+  stroke-width: 1;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cork-ping 2.6s ease-out infinite;
+}
+
+.cork-ring-late {
+  animation-delay: 1.3s;
+}
+
+@keyframes cork-ping {
+  from {
+    opacity: 0.8;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+.cork-label {
+  fill: var(--color-accent-via);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cork-ring {
+    animation: none;
+    opacity: 0.35;
+    transform: scale(1.8);
+  }
+
+  .cork-map[data-in] .cork-dot {
+    animation: none;
+  }
+}
+
+/* Footer links: the word rolls up and a white copy takes its place. */
+.link-roll {
+  display: block;
+  height: 1.25rem;
+  overflow: hidden;
+  line-height: 1.25rem;
+}
+
+.link-roll-track {
+  display: flex;
+  flex-direction: column;
+}
+
+.link-roll-track > span {
+  display: block;
+  height: 1.25rem;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .link-roll-track {
+    transition: transform 0.45s var(--ease-out-expo);
+  }
+
+  a:hover > .link-roll > .link-roll-track,
+  a:focus-visible > .link-roll > .link-roll-track {
+    transform: translateY(-1.25rem);
   }
 }
 
@@ -593,6 +1056,132 @@ body {
   border-color: var(--color-accent-from);
   background: var(--color-accent-from);
   box-shadow: 0 0 12px var(--color-accent-via);
+}
+
+/* Experience and education, in motion and in focus. */
+.timeline-node::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid var(--color-accent-from);
+  opacity: 0;
+}
+
+/* The span of years, to the left of the line (only where there is room for it). */
+.timeline-year {
+  display: none;
+  position: absolute;
+  top: 50%;
+  right: calc(100% + var(--page-pad) / 2 + 12px);
+  translate: 0 -50%;
+  white-space: nowrap;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  color: #5b5e65;
+  transition: color 0.4s ease;
+}
+
+@media (min-width: 1280px) {
+  .timeline-year {
+    display: block;
+  }
+}
+
+.timeline-node[data-lit] + .timeline-year {
+  color: #d4d4d8;
+}
+
+/* A logo is dim until the line reaches it, then it lights up, lifts and catches a glint. */
+.tl-tile {
+  position: relative;
+  overflow: hidden;
+  filter: brightness(0.6);
+  transition:
+    filter 0.6s ease,
+    translate 0.5s var(--ease-out-expo);
+}
+
+.tl-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgb(150 160 170 / 0.55) 50%, transparent 60%);
+  translate: -120% 0;
+}
+
+.tl-logo:has([data-lit]) .tl-tile {
+  filter: none;
+  translate: 0 -3px;
+}
+
+/* Bullets: dim until read. */
+.tl-bullet {
+  color: var(--color-neutral-400);
+  transition: color 0.7s ease;
+}
+
+.tl-bullet .tl-dot {
+  opacity: 0.3;
+  transition: opacity 0.7s ease;
+}
+
+.tl-bullet[data-read] {
+  color: var(--color-neutral-300);
+}
+
+.tl-bullet[data-read] .tl-dot {
+  opacity: 1;
+}
+
+.tl-entry {
+  transition: opacity 0.35s ease;
+}
+
+@media (hover: hover) {
+  /* Hovering one entry dims the rest. */
+  .tl-root:has(.tl-entry:hover) .tl-entry:not(:hover) {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .timeline-node[data-lit]::after {
+    animation: tl-ping 1s ease-out;
+  }
+
+  .tl-logo:has([data-lit]) .tl-tile::after {
+    animation: tl-shine 0.9s ease-out 0.1s both;
+  }
+
+  .tl-bullet[data-read] .tl-dot {
+    animation: tl-flash 1.1s ease-out;
+  }
+}
+
+@keyframes tl-ping {
+  from {
+    opacity: 0.8;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 3;
+  }
+}
+
+@keyframes tl-shine {
+  to {
+    translate: 120% 0;
+  }
+}
+
+@keyframes tl-flash {
+  35% {
+    scale: 1.9;
+    box-shadow: 0 0 14px 4px color-mix(in srgb, var(--color-accent-via) 55%, transparent);
+  }
 }
 
 /* Project artwork. Everything is prefixed so it cannot clash with utilities.

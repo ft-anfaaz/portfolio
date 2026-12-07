@@ -2,7 +2,9 @@ import {
   motion,
   useInView,
   useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
+  useScroll,
   useSpring,
   useTransform,
 } from "framer-motion";
@@ -14,6 +16,7 @@ import {
   useState,
   type CSSProperties,
   type MouseEvent,
+  type PointerEvent,
 } from "react";
 import { useIdleGlance } from "../hooks/useIdleGlance";
 import { usePortfolio } from "../hooks/usePortfolio";
@@ -43,19 +46,67 @@ function NeonGradientDefs() {
   );
 }
 
-// The headline, with each letter in its own span so the letters can rise one after another.
+const WAVE_REACH = 1.2; // how far the mouse lifts letters, in letter heights
+
+// The headline, with each letter in its own span so the letters can rise one after another,
+// light up and lift near the mouse, and spread apart as the page scrolls.
 function Headline({ text }: { text: string }) {
   const words = text.split(" ");
   const firstLetter = words.map((_, i) => words.slice(0, i).join("").length);
+  const total = words.join("").length;
+  const ref = useRef<HTMLHeadingElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  // --spread goes 0 -> 1 over the first three quarters of a screen of scrolling.
+  const { scrollY } = useScroll();
+  const setSpread = (y: number) =>
+    ref.current?.style.setProperty("--spread", String(reduceMotion ? 0 : Math.min(1, y / (window.innerHeight * 0.75))));
+  useMotionValueEvent(scrollY, "change", setSpread);
+  useEffect(() => setSpread(scrollY.get()));
+
+  // Each letter learns where the mouse is inside it (--sx, --sy, for the sheen) and how close it is (--w, for the lift).
+  const follow = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse" || reduceMotion) return;
+    const heading = event.currentTarget;
+    heading.dataset.sheen = "";
+    for (const letter of heading.querySelectorAll<HTMLElement>(".hero-letter")) {
+      const box = letter.getBoundingClientRect();
+      const distance = Math.hypot(
+        event.clientX - (box.left + box.width / 2),
+        event.clientY - (box.top + box.height / 2),
+      );
+      letter.style.setProperty("--sx", `${event.clientX - box.left}px`);
+      letter.style.setProperty("--sy", `${event.clientY - box.top}px`);
+      letter.style.setProperty("--w", String(Math.max(0, 1 - distance / (box.height * WAVE_REACH))));
+    }
+  };
+
+  const rest = (event: PointerEvent<HTMLElement>) => {
+    delete event.currentTarget.dataset.sheen;
+    for (const letter of event.currentTarget.querySelectorAll<HTMLElement>(".hero-letter")) {
+      letter.style.removeProperty("--w");
+    }
+  };
+
   return (
-    <h1 aria-label={text} className="hero-heading w-full font-semibold uppercase leading-[1.05] tracking-tight">
+    <h1
+      ref={ref}
+      aria-label={text}
+      onPointerMove={follow}
+      onPointerLeave={rest}
+      className="hero-heading w-full font-semibold uppercase leading-[1.05] tracking-tight"
+    >
       <span aria-hidden>
         {words.map((word, w) => (
           <Fragment key={w}>
             {w > 0 && " "}
             <span className="hero-word">
               {[...word].map((letter, i) => (
-                <span key={i} className="hero-letter" style={{ "--i": firstLetter[w] + i } as CSSProperties}>
+                <span
+                  key={i}
+                  className="hero-letter"
+                  style={{ "--i": firstLetter[w] + i, "--c": firstLetter[w] + i - (total - 1) / 2 } as CSSProperties}
+                >
                   {letter}
                 </span>
               ))}

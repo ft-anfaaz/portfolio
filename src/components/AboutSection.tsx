@@ -1,8 +1,9 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Check, Download } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { usePortfolio } from "../hooks/usePortfolio";
 import { magnify, settle } from "../utils/magnify";
+import { setWipeSide } from "../utils/wipeSide";
 import AboutTerminal from "./AboutTerminal";
 import IdCard, { type IdRow } from "./IdCard";
 import WordStrip from "./WordStrip";
@@ -12,12 +13,6 @@ function ResumeButton({ href }: { href: string }) {
   const [started, setStarted] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  // The hover fill enters from the side the pointer came in on, and leaves by the side it exits.
-  const setWipeSide = (event: PointerEvent<HTMLAnchorElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty("--wipe-origin", event.clientX < box.left + box.width / 2 ? "left" : "right");
-  };
 
   const handleClick = () => {
     setStarted(true);

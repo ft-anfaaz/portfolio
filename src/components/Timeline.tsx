@@ -47,7 +47,7 @@ export default function Timeline({ children }: { children: ReactNode }) {
   }, [reduceMotion]);
 
   return (
-    <div ref={rootRef} className="relative mx-auto max-w-[70rem]">
+    <div ref={rootRef} className="tl-root relative mx-auto max-w-[70rem]">
       <div
         ref={trackRef}
         aria-hidden

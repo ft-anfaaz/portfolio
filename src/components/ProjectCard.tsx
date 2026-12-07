@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { Project } from "../types/portfolio";
+import { followPointer } from "../utils/followPointer";
 import ProjectArt from "./ProjectArt";
 
 interface ProjectCardProps {
@@ -23,6 +24,7 @@ export default function ProjectCard({ project, index, total }: ProjectCardProps)
 
   return (
     <article
+      onPointerMove={followPointer}
       style={
         {
           "--sticky-top": `${88 + index * 16}px`,
@@ -31,6 +33,9 @@ export default function ProjectCard({ project, index, total }: ProjectCardProps)
       }
       className="project-card group relative mb-8 grid grid-cols-1 overflow-hidden rounded-3xl border border-white/10 bg-surface md:min-h-[35rem] md:grid-cols-[1.1fr_1fr]"
     >
+      {/* The top edge shines near the mouse. */}
+      <span aria-hidden className="shine-rule z-10" />
+
       {/* The title lives here, on the image side, so it is never repeated. */}
       <div
         className={`project-media flex flex-col ${
