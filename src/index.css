@@ -427,12 +427,12 @@ body {
   pointer-events: none;
 }
 
-/* Behind the content column (70rem, centred) the board is blurred and dimmed to 40% of the side strength;
+/* Behind the content column (70rem, centred) the board is blurred and dimmed to 55% of the side strength;
    this eases off towards the margins, where it is sharp and at full strength. */
 .circuit-blur {
   position: absolute;
   inset: 0;
-  backdrop-filter: blur(1.5px) brightness(0.4);
+  backdrop-filter: blur(1.5px) brightness(0.55);
   mask-image: linear-gradient(
     90deg,
     transparent calc(50% - 42rem),
