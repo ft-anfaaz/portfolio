@@ -450,18 +450,18 @@ body {
 }
 
 .circuit-base {
-  opacity: 0.03;
+  opacity: 0.015;
 }
 
 /* Follows the scroll: a wide band of light that moves down the board as the page does. */
 .circuit-glow {
-  opacity: 0.12;
+  opacity: 0.06;
   mask-image: radial-gradient(ellipse 90% 24% at 50% var(--sy, 0%), #000 0%, transparent 100%);
 }
 
 /* A slanted band of light that crosses the board now and then, then rests. */
 .circuit-scan {
-  opacity: 0.35;
+  opacity: 0.18;
   mask-image: linear-gradient(110deg, transparent 38%, #000 50%, transparent 62%);
   mask-size: 300% 100%;
   mask-repeat: no-repeat;
@@ -491,7 +491,7 @@ body {
 }
 
 .circuit-bg[data-active] .circuit-lit {
-  opacity: 0.28;
+  opacity: 0.14;
 }
 
 @media (hover: none) {
