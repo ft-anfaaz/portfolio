@@ -4,7 +4,6 @@ import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
 import AboutSection from "./components/AboutSection";
 import ExperienceSection from "./components/ExperienceSection";
-import EducationSection from "./components/EducationSection";
 import CertificationsSection from "./components/CertificationsSection";
 import ServicesSection from "./components/ServicesSection";
 import ProjectsSection from "./components/ProjectsSection";
@@ -28,7 +27,6 @@ export default function App() {
           <AboutSection />
           <Timeline>
             <ExperienceSection />
-            <EducationSection />
           </Timeline>
           <ServicesSection />
           <ProjectsSection />

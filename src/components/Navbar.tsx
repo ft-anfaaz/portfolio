@@ -25,7 +25,7 @@ export default function Navbar() {
 
       // The last menu section whose top has passed 40% of the screen is "current".
       // A section without its own menu item keeps the previous item marked, so
-      // About stays on Home and Education on Experience.
+      // About stays on Home.
       let id = "home";
       document.querySelectorAll("main section[id], footer[id]").forEach((section) => {
         if (NAV_IDS.has(section.id) && section.getBoundingClientRect().top < window.innerHeight * 0.4) id = section.id;
