@@ -35,7 +35,7 @@ export default function ExperienceSection() {
   ].sort((a, b) => startOf(a.period) - startOf(b.period));
 
   return (
-    <section id="experience" className="page-wrap section-block">
+    <section id="timeline" className="page-wrap section-block">
       <h2 className="section-title chrome-gradient">Timeline</h2>
 
       {entries.map((entry, index) => (

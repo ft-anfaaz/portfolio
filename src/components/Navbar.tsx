@@ -1,14 +1,9 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { NAV_LINKS } from "../utils/navLinks";
 
-const NAV_ITEMS = [
-  { label: "HOME", href: "#home" },
-  { label: "SKILLS", href: "#skills" },
-  { label: "EXPERIENCE", href: "#experience" },
-  { label: "PROJECTS", href: "#projects" },
-  { label: "CONTACT", href: "#contact" },
-];
+const NAV_ITEMS = NAV_LINKS.map((link) => ({ ...link, label: link.label.toUpperCase() }));
 const NAV_IDS = new Set(NAV_ITEMS.map((item) => item.href.slice(1)));
 
 export default function Navbar() {
