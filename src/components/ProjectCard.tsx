@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { Project } from "../types/portfolio";
 import { followPointer } from "../utils/followPointer";
+import { setWipeSide } from "../utils/wipeSide";
 import ProjectArt from "./ProjectArt";
 
 interface ProjectCardProps {
@@ -100,10 +101,16 @@ export default function ProjectCard({ project, index, total }: ProjectCardProps)
               href={project.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="neon-outline-pill inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-xs font-semibold tracking-wide text-white"
+              onPointerEnter={setWipeSide}
+              onPointerLeave={setWipeSide}
+              className="neon-outline-pill shine-sweep wipe-fill live-btn inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-xs font-semibold tracking-wide text-white"
             >
+              <span aria-hidden className="live-btn-dot" />
               LIVE PROJECT
-              <ArrowUpRight className="h-3.5 w-3.5" />
+              <span aria-hidden className="live-btn-arrow">
+                <ArrowUpRight className="h-3.5 w-3.5" />
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </span>
             </a>
           </div>
         )}

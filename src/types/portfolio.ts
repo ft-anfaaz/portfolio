@@ -125,6 +125,10 @@ export interface Certification {
   date: string;
   image: string;
   link: string;
+  /** True when the certificate is light writing on a dark background. */
+  darkPaper?: boolean;
+  /** A photo to leave out of the see-through view: left, top, right, bottom, in % of the card. */
+  hidePhoto?: [number, number, number, number];
 }
 
 export interface Testimonial {

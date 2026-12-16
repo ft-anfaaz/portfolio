@@ -274,6 +274,136 @@ body {
   }
 }
 
+/* At rest a certificate is see-through: only its writing and its border show.
+   Hovering it, or reaching it with the keyboard, fades the real certificate in. */
+.cert-frame {
+  border-color: rgb(187 204 215 / 0.28);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out;
+}
+
+.cert-frame img {
+  transition:
+    opacity 0.5s ease,
+    scale 0.3s ease;
+}
+
+.cert-original {
+  opacity: 0;
+}
+
+.cert-ink {
+  filter: url(#cert-ink-light);
+}
+
+.cert-ink-dark {
+  filter: url(#cert-ink-dark);
+}
+
+.cert-card:has(:focus-visible) .cert-original {
+  opacity: 1;
+}
+
+.cert-card:has(:focus-visible) .cert-ink {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .cert-card:hover .cert-original {
+    opacity: 1;
+  }
+
+  .cert-card:hover .cert-ink {
+    opacity: 0;
+  }
+}
+
+/* The link to check a certificate with its issuer. */
+.cert-verified {
+  margin-top: 0.625rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgb(52 211 153 / 0.3);
+  border-radius: 9999px;
+  background: rgb(52 211 153 / 0.08);
+  padding: 0.375rem 0.75rem;
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  color: #6ee7b7;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.cert-verified:hover {
+  border-color: rgb(52 211 153 / 0.6);
+  background: rgb(52 211 153 / 0.16);
+}
+
+.cert-verified-dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #34d399;
+}
+
+.cert-verified-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #34d399;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cert-verified-dot::after {
+    animation: cert-ping 2s ease-out infinite;
+  }
+}
+
+@keyframes cert-ping {
+  from {
+    opacity: 0.7;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 3;
+  }
+}
+
+/* A certificate at full size. */
+.cert-dialog {
+  margin: auto;
+  width: min(92vw, 68rem);
+  max-height: 94dvh;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #fff;
+  overflow: visible;
+  cursor: zoom-out;
+  outline: none;
+}
+
+.cert-dialog::backdrop {
+  background: rgb(0 0 0 / 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.cert-dialog-image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 76dvh;
+  margin-inline: auto;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+}
+
 /* A light sweep across a heading the first time it is on screen (see useHeadingShine). */
 .section-title[data-shine] {
   background:
@@ -309,6 +439,84 @@ body {
 .neon-outline-pill:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 36px color-mix(in srgb, var(--color-accent-to) 38%, transparent);
+}
+
+/* Live project button: a pulsing green dot, and an arrow that launches. */
+.live-btn-dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px rgb(52 211 153 / 0.7);
+}
+
+.live-btn-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #34d399;
+  opacity: 0;
+}
+
+.live-btn-arrow {
+  position: relative;
+  display: block;
+  width: 0.875rem;
+  height: 0.875rem;
+  overflow: hidden;
+}
+
+.live-btn-arrow > svg {
+  position: absolute;
+  inset: 0;
+  transition: translate 0.4s var(--ease-out-expo);
+}
+
+.live-btn-arrow > svg:last-child {
+  translate: -110% 110%;
+}
+
+@media (hover: hover) {
+  .live-btn:hover .live-btn-arrow > svg:first-child {
+    translate: 110% -110%;
+  }
+
+  .live-btn:hover .live-btn-arrow > svg:last-child {
+    translate: 0 0;
+  }
+}
+
+.live-btn:focus-visible .live-btn-arrow > svg:first-child {
+  translate: 110% -110%;
+}
+
+.live-btn:focus-visible .live-btn-arrow > svg:last-child {
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .live-btn-dot::after {
+    animation: live-btn-ping 2s ease-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-btn-arrow > svg {
+    transition: none;
+  }
+}
+
+@keyframes live-btn-ping {
+  from {
+    opacity: 0.7;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 3;
+  }
 }
 
 /* A light sweep that crosses a button now and then. */
@@ -1068,7 +1276,56 @@ body {
   opacity: 0;
 }
 
-/* The span of years, to the left of the line (only where there is room for it). */
+/* The years in between: each pops onto the line as the line reaches it. */
+.timeline-tick {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  right: calc(100% - var(--page-pad) / 2 + 12px);
+  translate: 0 -50%;
+  white-space: nowrap;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  color: #9a9fa8;
+  opacity: 0;
+  scale: 0.4;
+  transform-origin: right center;
+  transition:
+    opacity 0.25s ease,
+    scale 0.45s cubic-bezier(0.34, 1.8, 0.64, 1);
+}
+
+/* A short mark on the year's side of the line, like on a ruler. */
+.timeline-tick::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 4px);
+  width: 8px;
+  height: 1px;
+  translate: 0 -50%;
+  background: var(--color-accent-from);
+}
+
+.timeline-tick[data-lit] {
+  opacity: 1;
+  scale: 1;
+}
+
+@media (min-width: 1280px) {
+  .timeline-tick {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-tick {
+    transition: none;
+  }
+}
+
+/* The year an entry starts, to the left of the line (only where there is room for it). */
 .timeline-year {
   display: none;
   position: absolute;
@@ -1093,14 +1350,167 @@ body {
   color: #d4d4d8;
 }
 
+/* A short trace draws from the point into the logo, ahead of the logo lighting up. */
+.timeline-node::before {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: calc(var(--page-pad) / 2 - 3px);
+  height: 2px;
+  translate: 2px -50%;
+  background: var(--color-accent-from);
+  box-shadow: 0 0 8px var(--color-accent-via);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.35s ease;
+}
+
+.timeline-node[data-lit]::before {
+  scale: 1 1;
+}
+
+/* The signal that leads the line down the page. */
+.timeline-head {
+  pointer-events: none;
+  position: absolute;
+  left: calc(var(--page-pad) / 2);
+  width: 9px;
+  height: 9px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 10px 3px rgb(231 238 242 / 0.7),
+    0 0 26px 8px rgb(154 159 168 / 0.35);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.timeline-head::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 3px;
+  height: 80px;
+  translate: -50% 0;
+  border-radius: 9999px;
+  background: linear-gradient(to top, rgb(255 255 255 / 0.9), transparent);
+  filter: blur(1px);
+}
+
+.timeline-head[data-on] {
+  opacity: 1;
+}
+
+/* After the last year the line turns dashed and ends in a green dot. */
+.timeline-dash {
+  pointer-events: none;
+  position: absolute;
+  left: calc(var(--page-pad) / 2 - 1px);
+  width: 2px;
+  background: repeating-linear-gradient(to bottom, var(--color-accent-via) 0 6px, transparent 6px 12px);
+}
+
+.timeline-finish {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--page-pad) / -2);
+  width: 11px;
+  height: 11px;
+  translate: -50% -50%;
+  border: 2px solid #55585f;
+  border-radius: 50%;
+  background: var(--color-canvas);
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+
+.timeline-finish[data-lit] {
+  border-color: #34d399;
+  background: #34d399;
+  box-shadow: 0 0 12px rgb(52 211 153 / 0.7);
+}
+
+.timeline-finish::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: #34d399;
+  opacity: 0;
+}
+
+.timeline-finish-label {
+  margin-left: 0.75rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.8125rem;
+  color: #6ee7b7;
+  opacity: 0;
+  translate: -6px 0;
+  transition:
+    opacity 0.4s ease,
+    translate 0.4s var(--ease-out-expo);
+}
+
+.timeline-finish[data-lit] + .timeline-finish-label {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* How long an entry lasted. */
+.timeline-duration {
+  border: 1px solid rgb(187 204 215 / 0.25);
+  border-radius: 9999px;
+  padding: 0 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: #bbccd7;
+  min-width: 3.75rem;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.timeline-duration[data-on] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .timeline-finish[data-lit]::after {
+    animation: timeline-finish-ping 2s ease-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-node::before,
+  .timeline-finish-label {
+    transition: none;
+  }
+}
+
+@keyframes timeline-finish-ping {
+  from {
+    opacity: 0.6;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 3;
+  }
+}
+
 /* A logo is dim until the line reaches it, then it lights up, lifts and catches a glint. */
 .tl-tile {
   position: relative;
   overflow: hidden;
   filter: brightness(0.6);
   transition:
-    filter 0.6s ease,
-    translate 0.5s var(--ease-out-expo);
+    filter 0.6s ease 0.3s,
+    translate 0.5s var(--ease-out-expo) 0.3s;
 }
 
 .tl-tile::after {
@@ -1152,7 +1562,7 @@ body {
   }
 
   .tl-logo:has([data-lit]) .tl-tile::after {
-    animation: tl-shine 0.9s ease-out 0.1s both;
+    animation: tl-shine 0.9s ease-out 0.4s both;
   }
 
   .tl-bullet[data-read] .tl-dot {

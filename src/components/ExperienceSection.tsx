@@ -41,6 +41,12 @@ export default function ExperienceSection() {
       {entries.map((entry, index) => (
         <TimelineEntry key={`${entry.title}-${entry.period}`} index={index} {...entry} />
       ))}
+
+      {/* The timeline ends open: a dashed line runs on to this. */}
+      <div className="relative mt-6 flex min-h-12 items-center">
+        <span data-timeline-finish aria-hidden className="timeline-finish" />
+        <p className="timeline-finish-label">Next: open to roles</p>
+      </div>
     </section>
   );
 }

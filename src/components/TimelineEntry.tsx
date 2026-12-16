@@ -77,12 +77,35 @@ function Bullet({ children }: { children: ReactNode }) {
   );
 }
 
-// "Aug. 2021 — Jul. 2025" becomes "2021–25".
-function yearSpan(period: string) {
+// "Aug. 2021 — Jul. 2025" starts in 2021 and ends in 2025. Something still going ends this year.
+function yearsOf(period: string) {
   const years = period.match(/\d{4}/g) ?? [];
-  if (years.length === 0) return "";
-  if (/present|now/i.test(period)) return `${years[0]}–now`;
-  return years.length > 1 ? `${years[0]}–${years[years.length - 1].slice(2)}` : years[0];
+  const end = /present|now/i.test(period) ? String(new Date().getFullYear()) : years[years.length - 1];
+  return { start: years[0], end };
+}
+
+// How long the entry lasted, counting up a year at a time once the line has reached it.
+function Duration({ total }: { total: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const reached = useInView(ref, { once: true, margin: "0px 0px -40% 0px" });
+  const calm = useReducedMotion();
+  const [counted, setCounted] = useState(0);
+
+  useEffect(() => {
+    if (!reached || calm || counted >= total) return;
+    const timer = window.setTimeout(() => setCounted(counted + 1), counted === 0 ? 100 : 160);
+    return () => window.clearTimeout(timer);
+  }, [reached, calm, counted, total]);
+
+  const shown = calm ? total : counted;
+  const label = (n: number) => `${n} ${n === 1 ? "yr" : "yrs"}`;
+
+  return (
+    <span ref={ref} data-on={shown > 0 || undefined} className="timeline-duration">
+      <span className="sr-only">{label(total)}</span>
+      <span aria-hidden>{label(Math.max(1, shown))}</span>
+    </span>
+  );
 }
 
 export default function TimelineEntry({
@@ -95,12 +118,14 @@ export default function TimelineEntry({
   summary,
   highlights = [],
 }: TimelineEntryProps) {
+  const years = yearsOf(period);
+
   return (
     <article className="tl-entry grid grid-cols-1 gap-x-8 gap-y-4 border-white/10 py-9 first:pt-0 md:grid-cols-[7.5rem_1fr] [&+&]:border-t">
       <div className="tl-logo relative w-fit self-start">
-        <span data-timeline-node aria-hidden className="timeline-node" />
+        <span data-timeline-node data-year={years.start} data-end-year={years.end} aria-hidden className="timeline-node" />
         <span aria-hidden className="timeline-year">
-          {yearSpan(period)}
+          {years.start}
         </span>
         {logo.trim().length > 0 ? (
           <div className="tl-tile flex h-20 w-20 items-center justify-center rounded-2xl bg-white p-3 sm:h-24 sm:w-24">
@@ -121,6 +146,7 @@ export default function TimelineEntry({
         <p className="mt-1.5 mb-4 flex flex-wrap gap-x-6 gap-y-1 text-sm tabular-nums text-neutral-400">
           <span>{period}</span>
           <span>{location}</span>
+          {Number(years.end) > Number(years.start) && <Duration total={Number(years.end) - Number(years.start)} />}
         </p>
 
         <p className="max-w-[68ch] leading-relaxed text-neutral-400">{summary}</p>
